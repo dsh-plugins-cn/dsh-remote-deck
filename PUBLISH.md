@@ -4,11 +4,11 @@
 
 ## 0. 当前状态
 
-- 版本：`1.5.10`
-- 仓库：本地 git 已完成（`<repo>`），等待远端地址
-- 包名：`dsh-remote-deck`（npm 上未占用，发布前再确认一次）
+- 版本：`1.6.9`
+- 仓库：<https://github.com/dsh-plugins-cn/dsh-remote-deck>
+- 包名：`dsh-remote-deck`（npm 同名包已被他人占用，暂不发布 npm）
 - 测试 profile：`deckcheck`（不影响桌面）
-- 桌面 profile：仍使用旧插件 `dsh-remote-ssh`，**尚未切换**
+- 桌面 profile：已启用 Remote Deck
 
 ## 1. 发布前检查
 
@@ -58,6 +58,8 @@ git push origin v1.0.0
 
 ## 3. npm
 
+> ⚠️ 现状（2026-12）：npm 上 `dsh-remote-deck` 已被一个非本仓库发布的包占用（`zetxtech/dsh-remote-deck`，最新 1.46.1）。如果那不是你的账号，本节不要执行；需要发布时改用 `@<scope>/dsh-remote-deck`。
+
 ```powershell
 npm whoami                     # 确认登录
 npm view dsh-remote-deck        # 应为 404（未被占用）
@@ -71,12 +73,16 @@ npm publish --access public
 
 ## 4. DSH 插件市场
 
-市场索引由 DSH 侧维护。准备一段 100 字以内的简介 + 仓库地址 + 截图，按市场要求提交；
-在此之前，用户可以直接用仓库地址安装：
+市场索引由 DSH 侧维护。准备一段 100 字以内的简介 + 仓库地址 + 截图，按市场要求提交。
+**推荐的用户安装方式就是「插件 → 发现 → 安装」**：profile 里记录的是固定 commit 的 Git 依赖，Host 才会在「发现」页给出 **更新** 按钮。
+
+在此之前，用户也可以手动装一个固定版本（**必须带完整 commit**）：
 
 ```sh
-dsh plugin add git+https://github.com/dsh-plugins-cn/dsh-remote-deck.git
+dsh plugin add "git+https://github.com/dsh-plugins-cn/dsh-remote-deck.git#<完整40位commit>"
 ```
+
+不带 `#<commit>` 的 Git 地址会被 pnpm 原样记录成「分支」依赖，**收不到市场更新**；`dsh plugin add dsh-remote-deck` 会从 npm 安装同名的其他包，不要写进任何文档。
 
 ## 5. 桌面 profile 切换（需用户确认后执行）
 
@@ -120,7 +126,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1 -Rollback -Profile deskto
 ## 7. 发布后回归清单
 
 - [ ] `npm run check` / `npm test` / `npm run pack:dry` 通过
-- [ ] 干净 profile 安装：`dsh plugin add dsh-remote-deck` 后可用
+- [ ] 干净 profile 从「插件 → 发现」安装后可用；profile 的 `package.json` 记录为 `git+...#<完整 commit>`
 - [ ] 迁移：旧连接/工作区/会话可见
 - [ ] 远端执行：`bash`、读写、`grep`/`glob` 正确
 - [ ] 终端：输入命令有输出
@@ -138,16 +144,17 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1 -Rollback -Profile deskto
 
 ## 9. 后续更新与同步
 
-发布新版本：
+发布新版本（**走完第 4～6 步，用户才会收到更新提示**）：
 
-```powershell
-# 1) 改 package.json version 与 index.js BUILD（必须一致）
-# 2) 更新 CHANGELOG
-.\scripts\release.ps1 -Tag
-git push origin main
-git push origin v<version>
-```
+1. 改 `package.json` 的 `version` 与 `index.js` 的 `BUILD`（必须一致），更新 `CHANGELOG.md`；
+2. `.\scripts\release.ps1 -Tag`，然后 `git push origin main`、`git push origin v<version>`；
+3. 等 GitHub Actions 生成 Release；确认 tag 提交里的 `package.json` 版本就是新版本号（Host 更新时用 `expected {name, version}` 校验，不一致会装完回滚）；
+4. 到 dsh.so 重新提交一次（服务端扫描最新 release，市场不会自动跟版本）；
+5. 核对 `https://cdn.dsh.so/market/index.json` 中 `dsh-remote-deck` 的版本与 commit 已更新；
+6. 在隔离 profile 里验证：装旧版本 → 打开「插件 → 发现」应出现「更新」→ 点击后版本变化。
 
-- GitHub Actions 自动跑 check/test 并创建 Release、附 `dsh-remote-deck-<version>.tgz`
-- 本机更新：`git pull` 后 `powershell -ExecutionPolicy Bypass -File .\install.ps1 -Profile desktop`，完全退出 DSH 再打开
-- 市场更新：重新走一遍第 8 节的提交入口
+注意事项：
+
+- **不要 force-push、不要删旧 tag/release**：更新失败时 Host 用 profile 里保存的旧 commit 重新安装，旧提交不可达会导致插件被卸载。
+- 用户看到的更新入口只有 **插件 → 发现** 的「更新」按钮；已安装列表和详情页不会提示 Git 来源的更新。
+- 本机更新：`git pull` 后 `powershell -ExecutionPolicy Bypass -File .\install.ps1 -Profile desktop`，完全退出 DSH 再打开（本地安装不会自动更新）。

@@ -43,37 +43,45 @@
 
 ## 安装
 
-插件市场上架后（或 npm 发布后）：
+### 推荐：从插件市场安装（支持后续更新）
+
+1. 打开 DSH 左侧栏 **插件** → **发现**；
+2. 搜索 **dsh-remote-deck**，打开条目并安装；
+3. 装完重启 DSH（或窗口里按 `Ctrl+R`），侧栏底部出现 **SSH** 胶囊；侧栏不再单独占用导航入口，需要控制台时从胶囊打开快速面板，再点 **控制台**。
+
+### 手动安装固定版本
+
+GitHub 直装（**必须带完整 commit**，否则不会收到更新）：
 
 ```sh
-dsh plugin add dsh-remote-deck
+dsh plugin add "git+https://github.com/dsh-plugins-cn/dsh-remote-deck.git#<完整40位commit>"
 ```
 
-直接从 GitHub 安装：
+国内网络可走 GitHub 代理（代理地址与官方仓库不是同一来源，**收不到市场自动更新**，只用于首次安装或离线救急）：
 
 ```sh
-dsh plugin add git+https://github.com/dsh-plugins-cn/dsh-remote-deck.git
+dsh plugin add "git+https://ghproxy.laiyouxi.com/https://github.com/dsh-plugins-cn/dsh-remote-deck.git#<完整40位commit>"
 ```
 
-国内网络可走 GitHub 代理：
+从源码/离线包安装（本地目录方式，**不会自动更新**，升级需要重装）：
 
-```sh
-dsh plugin add "git+https://ghproxy.laiyouxi.com/https://github.com/dsh-plugins-cn/dsh-remote-deck.git"
-```
-
-从源码安装：
-
-```sh
+```powershell
 git clone https://github.com/dsh-plugins-cn/dsh-remote-deck.git
 cd dsh-remote-deck
 powershell -ExecutionPolicy Bypass -File .\install.ps1 -Profile desktop
 ```
 
-装完重启 DSH（或窗口里按 `Ctrl+R`），侧栏底部出现 **SSH** 胶囊；侧栏不再单独占用导航入口，
-需要控制台时从胶囊打开快速面板，再点 **控制台**。
+> 不要执行 `dsh plugin add dsh-remote-deck`：npm 上同名的包不是本项目发布的，装错之后插件市场也会把它当成「已安装」。
 
 插件**没有任何 npm 依赖**：`ssh2` 及其依赖内置在 `vendor/node_modules`，终端资源在
 `vendor/xterm`。安装过程不会执行任何构建脚本。
+
+## 更新
+
+- 从**发现**安装的副本：打开 **插件** → **发现**，条目上出现 **更新** 时点击即可。DSH 会移除旧副本并安装新版本，失败会自动回滚。
+- 更新会重启插件：**正在运行的远程终端、端口转发和远程命令会中断**，请在空闲时更新。
+- 插件数据在 `<DSH_HOME>/remote-deck`，更新/重装不丢。
+- 用 `install.ps1`、压缩包或 GitHub 代理安装的副本不会自动更新，需要重新安装。
 
 ## 从 dsh-remote-ssh 迁移
 

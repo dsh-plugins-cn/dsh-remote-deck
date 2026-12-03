@@ -47,25 +47,27 @@ addresses and paths are demo data (`dev-box`, `203.0.113.10`, `/srv/demo-app`).
 
 ## Install
 
-From the plugin market (after listing) or npm:
+### Recommended: install from the plugin market (gets updates)
+
+1. Open **Plugins** → **Discover** in the DSH sidebar.
+2. Search for **dsh-remote-deck**, open the entry, and install it.
+3. Restart DSH (or press `Ctrl+R`) after installing; the SSH chip appears at the bottom of the sidebar. There is no separate navigation entry: open the quick panel from the chip and choose **控制台 / Console** when you need the full console.
+
+### Manual install of one version
+
+From GitHub (**the full commit is required**, otherwise updates are never offered):
 
 ```sh
-dsh plugin add dsh-remote-deck
+dsh plugin add "git+https://github.com/dsh-plugins-cn/dsh-remote-deck.git#<full-40-char-commit>"
 ```
 
-From GitHub:
+In mainland China, use the GitHub proxy (a proxy-installed copy has a different origin and **never receives market updates**; use it only for the initial install or offline setups):
 
 ```sh
-dsh plugin add git+https://github.com/dsh-plugins-cn/dsh-remote-deck.git
+dsh plugin add "git+https://ghproxy.laiyouxi.com/https://github.com/dsh-plugins-cn/dsh-remote-deck.git#<full-40-char-commit>"
 ```
 
-In mainland China, use the GitHub proxy:
-
-```sh
-dsh plugin add "git+https://ghproxy.laiyouxi.com/https://github.com/dsh-plugins-cn/dsh-remote-deck.git"
-```
-
-From a checkout:
+From a checkout (local directory installs **never update**; upgrade by reinstalling):
 
 ```sh
 git clone https://github.com/dsh-plugins-cn/dsh-remote-deck.git
@@ -73,13 +75,18 @@ cd dsh-remote-deck
 powershell -ExecutionPolicy Bypass -File .\install.ps1 -Profile desktop
 ```
 
-Restart DSH (or press `Ctrl+R`) after installing; the SSH chip appears at the bottom of the
-sidebar. There is no separate navigation entry: open the quick panel from the chip and choose
-**控制台 / Console** when you need the full console.
+> Do not run `dsh plugin add dsh-remote-deck`: the npm package with that name is not published by this project, and after installing it the plugin market treats it as "installed".
 
 The plugin has **no npm dependencies**: `ssh2` and its small dependency tree are vendored under
 `vendor/node_modules`, and the terminal assets under `vendor/xterm`. Installation therefore never
 runs package build scripts.
+
+## Update
+
+- Copies installed from **Discover** show an **Update** action there; click it. DSH removes the old copy and installs the new version, rolling back automatically on failure.
+- Updating restarts the plugin: **running remote terminals, port forwards, and remote commands are interrupted**, so update while idle.
+- Plugin data lives in `<DSH_HOME>/remote-deck` and survives updates and reinstalls.
+- Copies installed with `install.ps1`, from a zip, or through the GitHub proxy never update automatically; reinstall them.
 
 ## Migrating from `dsh-remote-ssh`
 
