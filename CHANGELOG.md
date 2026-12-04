@@ -11,6 +11,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - v1.1.0: full xterm.js terminal, i18n (zh/en), explicit debug switch, virtualized large folders.
 
+## [1.6.10] - 2026-12-04
+
+### Added
+
+- Remote sessions now get an agent-scoped delivery policy in the system prompt:
+  keep deliverables in the remote workspace and share them with `present`
+  (the result card and its download button). The model must not copy artifacts
+  to the user's Windows machine "for convenience"; a local copy happens only
+  when the user explicitly asks for one (for example `放到 G:\down`), and the
+  answer must say it is a requested local copy.
+- "打包给我 / 发给我" is defined as: package in the remote workspace and
+  present it, not copy it to the user's computer.
+- The policy is Host-only, per-agent, and registered only when the session's
+  working directory resolves to a remote workspace. Local Windows sessions are
+  untouched. Disable with `DSH_REMOTE_DECK_DELIVERY_POLICY=0`.
+
 ## [1.6.9] - 2026-11-19
 
 ### Fixed

@@ -21,6 +21,13 @@ import { MemoryService } from './lib/memory/index.js'
 import { TerminalManager } from './lib/terminal.js'
 import { errorText, slugFor } from './lib/util.js'
 import { renderBashResult, renderPromoted, resolveWorkdir } from './lib/bash-result.js'
+import {
+  DELIVERY_POLICY_SECTION_NAME,
+  DELIVERY_POLICY_SECTION_ORDER,
+  DELIVERY_POLICY_TEXT,
+  deliveryPolicyEnabled,
+  isRemoteDeliverySession,
+} from './lib/delivery-policy.js'
 
 const PLUGIN_DIR = dirname(fileURLToPath(import.meta.url))
 const ASSET_DIR = join(PLUGIN_DIR, 'vendor', 'xterm')
@@ -34,7 +41,7 @@ function isInsidePath(child, root) {
   return rel.length > 0 && !rel.startsWith('..') && !isAbsolute(rel)
 }
 
-const BUILD = '1.6.9'
+const BUILD = '1.6.10'
 const diagnostics = { pid: process.pid, ssh2: 'pending', ssh2Error: '', checkedAt: 0 }
 void ssh2SelfTest().then((result) => {
   diagnostics.ssh2 = result.ok ? 'ok' : 'failed'
@@ -122,6 +129,69 @@ export function apply(ctx) {
     ensureConnected,
     getRegistry: () => ctx.get('workspaceRegistry'),
   })
+
+  // --- remote delivery policy ----------------------------------------------
+  // Remote sessions get an agent-scoped prompt section that keeps deliverables
+  // in the workspace and shares them through `present`. Local Windows sessions
+  // are untouched: routing resolves only remote-workspace stubs/POSIX paths.
+  // Disable with DSH_REMOTE_DECK_DELIVERY_POLICY=0.
+  const deliveryPolicy = deliveryPolicyEnabled()
+  const deliveryPolicyFibers = new Map()
+  let deliveryPolicyClosed = false
+  const installDeliveryPolicy = async (agent, signal) => {
+    if (!deliveryPolicy || deliveryPolicyClosed || agent === undefined || agent === null) return
+    if (deliveryPolicyFibers.has(agent)) return
+    try {
+      const cwd = await ctx.workingDirectory.ensure(agent, signal)
+      const target = routing.resolveTarget(cwd, undefined)
+      if (!isRemoteDeliverySession(target)) return
+      const fiber = agent.ctx.inject(['systemPrompt'], (scope) => {
+        scope.systemPrompt.section({
+          name: DELIVERY_POLICY_SECTION_NAME,
+          order: DELIVERY_POLICY_SECTION_ORDER,
+          text: DELIVERY_POLICY_TEXT,
+        })
+      })
+      deliveryPolicyFibers.set(agent, fiber)
+      debug('delivery policy installed for remote session')
+    } catch (error) {
+      debug('delivery policy install failed:', errorText(error))
+    }
+  }
+  const disposeDeliveryPolicy = (agent) => {
+    const fiber = deliveryPolicyFibers.get(agent)
+    if (fiber === undefined) return
+    deliveryPolicyFibers.delete(agent)
+    void fiber.dispose().catch((error) => debug('delivery policy dispose failed:', errorText(error)))
+  }
+  ctx.on('agent/created', async ({ agent, signal }) => {
+    try {
+      await installDeliveryPolicy(agent, signal)
+    } catch (error) {
+      debug('delivery policy created hook failed:', errorText(error))
+    }
+  })
+  ctx.on('agent/disposed', ({ agent }) => {
+    try {
+      disposeDeliveryPolicy(agent)
+    } catch (error) {
+      debug('delivery policy disposed hook failed:', errorText(error))
+    }
+  })
+  const agentRegistry = ctx.get('agents')
+  if (agentRegistry !== undefined && typeof agentRegistry.list === 'function') {
+    for (const agent of agentRegistry.list()) {
+      void installDeliveryPolicy(agent, undefined)
+    }
+  }
+  ctx.effect(() => () => {
+    deliveryPolicyClosed = true
+    const fibers = [...deliveryPolicyFibers.values()]
+    deliveryPolicyFibers.clear()
+    return Promise.all(
+      fibers.map((fiber) => fiber.dispose().catch((error) => debug('delivery policy dispose failed:', errorText(error)))),
+    )
+  }, 'remote-deck: delivery policy')
 
   const connectHost = async (id) => {
     const host = hostFor(id)
