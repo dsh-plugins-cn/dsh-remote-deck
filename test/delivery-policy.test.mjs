@@ -26,13 +26,14 @@ test('remote session detection only accepts a resolved routing target', () => {
   assert.equal(isRemoteDeliverySession(undefined), false)
 })
 
-test('delivery policy keeps deliverables in the remote workspace', () => {
+test('delivery policy is a generic remote-delivery fallback', () => {
   assert.match(DELIVERY_POLICY_TEXT, /远程工作区/)
   assert.match(DELIVERY_POLICY_TEXT, /`present`/)
-  assert.match(DELIVERY_POLICY_TEXT, /不要为了/)
-  assert.match(DELIVERY_POLICY_TEXT, /G:\\down/)
+  assert.match(DELIVERY_POLICY_TEXT, /兜底/)
+  assert.match(DELIVERY_POLICY_TEXT, /本地规则/)
   assert.match(DELIVERY_POLICY_TEXT, /打包给我/)
   assert.match(DELIVERY_POLICY_TEXT, /\/tmp/)
+  assert.ok(!/交付包|临时分析|AgentFlow/.test(DELIVERY_POLICY_TEXT))
   assert.ok(DELIVERY_POLICY_TEXT.length < 1200)
 })
 

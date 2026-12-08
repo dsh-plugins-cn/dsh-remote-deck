@@ -4,7 +4,7 @@
 
 ## 0. 当前状态
 
-- 版本：`1.6.10`
+- 版本：`1.6.11`
 - 仓库：<https://github.com/dsh-plugins-cn/dsh-remote-deck>
 - 包名：`dsh-remote-deck`（npm 同名包已被他人占用，暂不发布 npm）
 - 测试 profile：`deckcheck`（不影响桌面）

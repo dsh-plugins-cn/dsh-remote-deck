@@ -11,6 +11,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - v1.1.0: full xterm.js terminal, i18n (zh/en), explicit debug switch, virtualized large folders.
 
+## [1.6.11] - 2026-12-08
+
+### Changed
+
+- Delivery policy is now a generic fallback: it only states remote-workspace facts
+  (share files through `present`, keep a persistent copy in the remote workspace,
+  don't copy artifacts to the user's machine by default) and explicitly defers to
+  the current workspace's own `AGENTS.md`, skills and user instructions for where
+  deliverables and documents belong. It must not override more specific local rules.
+- Removes workspace-specific document/delivery conventions from the plugin: where
+  files and reports are stored is a local rule and should not be shipped to every
+  user of the plugin.
+- Fixes the v1.6.10 regression where the over-broad "deliverables" wording pushed
+  read-only analysis reports into a delivery folder instead of the workspace's own
+  documentation tree.
+
 ## [1.6.10] - 2026-12-04
 
 ### Added

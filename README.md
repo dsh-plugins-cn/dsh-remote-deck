@@ -43,7 +43,7 @@ addresses and paths are demo data (`dev-box`, `203.0.113.10`, `/srv/demo-app`).
 | Terminal | Remote PTY in a full xterm.js terminal: colours, cursor, full-screen programs, paste and replay buffer |
 | Ports | Automatic discovery of remote listening ports, one-click forwarding, persistence and restore on reconnect |
 | Memory | Remote memory (off by default): plugin and per-machine switches, machine/workspace briefs, notes, a ≤2 KB summary injected into new remote sessions, and a `remote_memory` tool; data stays local |
-| Delivery | Remote sessions get a delivery policy: keep deliverables in the remote workspace and share them through the result card / `present`; copy to the local machine only when explicitly requested (`DSH_REMOTE_DECK_DELIVERY_POLICY=0` disables it) |
+| Delivery | Remote sessions get a generic delivery fallback: share files through the result card / `present`, keep a persistent copy in the remote workspace, and don't copy artifacts to the local machine by default. Where deliverables and documents belong follows the current workspace's own `AGENTS.md`/skills; the plugin policy is a fallback only (`DSH_REMOTE_DECK_DELIVERY_POLICY=0` disables it) |
 | Theme | Light and dark, driven by DSH theme tokens |
 
 ## Install
