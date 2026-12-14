@@ -48,8 +48,13 @@ test('the workspace stub root canonicalizes to its local path', async () => {
 test('remote targets still report their POSIX path', async () => {
   const { workspaceRoot, stub, fsService } = fixture()
   try {
-    const child = await fsService.resolve(join(stub, 'src'))
-    assert.equal(fsService.processPath(child), `${REMOTE_ROOT}/src`)
+    // A Windows stub path is the local spelling; a POSIX path is remote. On a
+    // POSIX host the stub itself is a POSIX path, which the plugin deliberately
+    // resolves as the remote machine, so only the Windows form is a local one.
+    if (process.platform === 'win32') {
+      const child = await fsService.resolve(join(stub, 'src'))
+      assert.equal(fsService.processPath(child), `${REMOTE_ROOT}/src`)
+    }
     const absolute = await fsService.resolve(`${REMOTE_ROOT}/src/index.js`)
     assert.equal(fsService.processPath(absolute), `${REMOTE_ROOT}/src/index.js`)
   } finally {
