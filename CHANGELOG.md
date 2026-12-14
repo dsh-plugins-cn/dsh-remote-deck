@@ -11,6 +11,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - v1.1.0: full xterm.js terminal, i18n (zh/en), explicit debug switch, virtualized large folders.
 
+## [1.6.12] - 2026-12-14
+
+### Changed
+
+- DSH 0.3.0-rc.1 compatibility: `ctx.tools.register(tool, { when })` was removed
+  (the second argument is silently ignored), so the `remote_memory` tool would
+  have become visible in every session regardless of the Remote Memory switches.
+  On 0.3.0-rc.1 the tool is now offered through a per-Agent registry included in
+  `ctx.tools` — the documented `AgentToolRegistry` replacement — and follows
+  agent lifecycle plus the master/machine switches. DSH 0.2.x keeps the original
+  per-step `when` path unchanged, so the same package still runs on 0.2.2-rc.5.
+- Remote Memory switches now re-evaluate the model-facing tool immediately, for
+  both the new registry path and the legacy path boundary.
+
+### Added
+
+- `ctx.fs.writeBytes` routing for remote workspaces (DSH 0.3.0-rc.1 added the
+  method). It writes exact bytes through the existing temp-file + atomic-replace
+  path and honors the `createIfAbsent` / `replaceIfVersion` guards, so binary
+  materialization (attachments, rendered documents) cannot silently land on the
+  local workspace stub. On DSH 0.2.x the method does not exist and the patch is
+  a no-op.
+
+### Known limits
+
+- DSH 0.3.0-rc.1 presents `apply_patch` in the standard agent preset again
+  (`applyPatch` now defaults to `edit`). Remote workspaces do not implement
+  `patchText`; calling it returns the explicit
+  `apply_patch is not supported on remote workspaces yet; edit or write "…" instead`
+  error. Use `edit` or `write` remotely until a later release implements it.
+
 ## [1.6.11] - 2026-12-08
 
 ### Changed

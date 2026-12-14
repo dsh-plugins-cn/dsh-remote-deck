@@ -3,7 +3,7 @@
 > Remote Deck（远程工作台）：把任意 SSH 机器接进 DeepSeek Harness，
 > 用同一个对话界面在远端开发。**对话是主界面，配置是辅助。**
 
-- 当前版本：`1.6.11`（交付策略改为通用兜底：本地规则优先，插件只保留远程交付兜底）
+- 当前版本：`1.6.12`（DSH 0.3.0-rc.1 兼容：记忆工具门控迁移 + writeBytes 路由）
 - 下一版：`1.7.0` 文档/配置硬化与其它整理项
 - 设计稿：`docs/design/v2/`（6 屏，已确认）
 - 旧插件：`dsh-remote-ssh`（保持可用，直到 v1.0.0 切换）
@@ -23,6 +23,13 @@
 ---
 
 ## 1. 版本路线
+
+### v1.6.12 — DSH 0.3.0-rc.1 兼容（2026-12-14）
+
+- 记忆工具门控迁移：0.3.0-rc.1 移除了 `register(tool, { when })`，新版改用
+  `ctx.tools.include()` 的 per-Agent registry（等价 AgentToolRegistry），旧版保留原 when 路径；
+- 补齐 `ctx.fs.writeBytes` 远程路由（临时文件 + 原子替换，遵守 createIfAbsent/replaceIfVersion）；
+- 已知限制：0.3.0-rc.1 重新提供 `apply_patch`，远程工作区调用会得到明确的不支持提示，改用 edit/write。
 
 ### v1.6.11 — 交付策略改为通用兜底（2026-12-08）
 
