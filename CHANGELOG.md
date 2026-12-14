@@ -11,6 +11,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - v1.1.0: full xterm.js terminal, i18n (zh/en), explicit debug switch, virtualized large folders.
 
+## [1.6.13] - 2026-12-14
+
+### Fixed
+
+- DSH 0.3.0-rc.1: creating a Session inside a remote workspace failed with
+  `session/workspace-attach-failed … its cwd '/data/…' does not resolve`.
+  0.3.0 canonicalizes a new Session's project directory through
+  `fs.resolve()` + `fs.processPath()` and then validates the stored header cwd
+  with node `fs`; the plugin reported the remote POSIX path for the local
+  workspace stub root, so the validation could not resolve it on Windows.
+  Resolving the stub root itself now reports that real local directory, which
+  restores the pre-0.3.0 header cwd (the workspace path) and lets the attach
+  validation pass. Remote file/shell operations still resolve to the POSIX
+  paths, and subdirectory targets keep their remote spelling.
+
 ## [1.6.12] - 2026-12-14
 
 ### Changed
