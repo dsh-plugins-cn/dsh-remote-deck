@@ -53,7 +53,11 @@ window.__ModuleLoader__.load({
         clearTimeout(timer)
       }
       const body = await response.json().catch(() => ({}))
-      if (!response.ok || body.ok === false) throw new Error(body.message || 'HTTP ' + response.status)
+      if (!response.ok || body.ok === false) {
+        const failure = new Error(body.message || 'HTTP ' + response.status)
+        if (typeof body.code === 'string' && body.code.length > 0) failure.code = body.code
+        throw failure
+      }
       return body
     }
 
@@ -74,7 +78,7 @@ window.__ModuleLoader__.load({
       quickPins: [],
       toasts: [],
       listeners: new Set(),
-      workspaces: { items: [] },
+      workspaces: { items: [], archivedSessionIds: [], pinnedSessionIds: [] },
       sessions: { ids: [], byId: {} },
     }
 
@@ -136,6 +140,28 @@ window.__ModuleLoader__.load({
       const message = raw instanceof Error ? raw.message : String(raw || '')
       const lower = message.toLowerCase()
       const make = (title, hint) => ({ level: 'error', title, hint, detail: message })
+      const code = raw && typeof raw === 'object' && typeof raw.code === 'string' ? raw.code : ''
+      if (code === 'REMOTE_DECK_UNKNOWN_STUB') {
+        return make('工作区路径无效', '这个目录不是 Remote Deck 的工作区占位目录，刷新后再试。')
+      }
+      if (code === 'REMOTE_DECK_STUB_NOT_EMPTY') {
+        return make('本地占位目录未删除', '占位目录里还有 .dsh-remote.json 之外的文件；已保留，请检查后手动处理。')
+      }
+      if (code === 'REMOTE_DECK_NOT_REGISTERED') {
+        return make('工作区不在 DSH 注册表', '它可能已从侧栏删除；可直接清理这个孤立占位目录。')
+      }
+      if (code === 'REMOTE_DECK_NO_REGISTRY') {
+        return make('工作区注册表暂不可用', '刷新后再试；如果持续失败，重启 DSH 后再操作。')
+      }
+      if (code === 'REMOTE_DECK_BAD_TITLE') {
+        return make('名称不合法', '名称不能为空，且不能超过 120 个字符。')
+      }
+      if (code === 'workspace/not-found') {
+        return make('工作区已不存在', '刷新工作台后再试。')
+      }
+      if (/session\/agent-busy/.test(lower) || /subagent routing/.test(lower)) {
+        return make('这是子智能体会话', '子会话不能作为普通工作区会话打开；请从父会话的 Agent 视图进入。')
+      }
       if (/failed to fetch|networkerror|load failed/.test(lower)) {
         return make('Remote Deck 服务地址已失效', '插件在运行中被更新过，当前页面的服务地址已过期：先刷新页面（Ctrl+R）；仍不行再完全退出 DSH 后重开。')
       }
@@ -975,12 +1001,77 @@ window.__ModuleLoader__.load({
       return items.find((item) => Array.isArray(item.sessionIds) && item.sessionIds.includes(sessionId))
     }
 
+    function archivedSessionSet() {
+      const ids = store.workspaces && Array.isArray(store.workspaces.archivedSessionIds)
+        ? store.workspaces.archivedSessionIds
+        : []
+      return new Set(ids)
+    }
+
+    function workspaceItemForRow(row) {
+      const items = (store.workspaces && store.workspaces.items) || []
+      if (row && typeof row.workspaceId === 'string' && row.workspaceId.length > 0) {
+        const byId = items.find((item) => item.workspaceId === row.workspaceId)
+        if (byId !== undefined) return byId
+      }
+      return items.find((item) => samePath(item.path, row.stub))
+    }
+
+    function isRegisteredRow(row) {
+      return workspaceItemForRow(row) !== undefined
+    }
+
+    /**
+     * Mirrors DSH's own workspace visibility: subagent/side conversations are
+     * not workspace rows, blank sessions stay out of the list, and archived
+     * sessions are a separate filter. The workbench has no "current" session,
+     * so every blank session is hidden here.
+     */
+    function workbenchSessionVisible(session, archived, archivedFilter) {
+      if (session === undefined || session === null) return false
+      if (session.origin === 'subagent' || session.origin === 'side') return false
+      if (session.blank) return false
+      switch (archivedFilter) {
+        case 'only':
+          return archived.has(session.id)
+        case 'show':
+          return true
+        case 'default':
+        default:
+          return !archived.has(session.id)
+      }
+    }
+
+    function workspaceSessionRows(item, sessions, archived, filter) {
+      if (item === undefined) return []
+      const byId = sessions && sessions.byId ? sessions.byId : {}
+      const ids = Array.isArray(item.sessionIds) ? item.sessionIds : []
+      const out = []
+      for (const id of ids) {
+        const summary = byId[id]
+        if (!workbenchSessionVisible(summary, archived, filter || 'default')) continue
+        out.push(summary)
+      }
+      out.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
+      return out
+    }
+
+    function workspaceSessionStats(item, sessions, archived) {
+      const active = workspaceSessionRows(item, sessions, archived, 'default')
+      const archivedRows = workspaceSessionRows(item, sessions, archived, 'only')
+      return { active, archived: archivedRows, activeCount: active.length, archivedCount: archivedRows.length }
+    }
+
     function remoteForSession(sessionId) {
       if (sessionId === undefined) return null
       const summary = store.sessions.byId ? store.sessions.byId[sessionId] : undefined
       const item = workspaceItemForSession(sessionId)
       const cwd = (summary && summary.cwd) || (item && item.path) || ''
       const rows = remoteWorkspaces()
+      if (item !== undefined && typeof item.workspaceId === 'string' && item.workspaceId.length > 0) {
+        const byId = rows.find((row) => row.workspaceId === item.workspaceId)
+        if (byId !== undefined) return byId
+      }
       for (const row of rows) {
         if (under(row.stub, cwd) || samePath(row.stub, cwd)) return row
         if (typeof cwd === 'string' && cwd.startsWith('/') && (cwd === row.path || cwd.startsWith(row.path + '/'))) return row
@@ -993,8 +1084,7 @@ window.__ModuleLoader__.load({
     }
 
     function openWorkspaceFor(remote) {
-      const items = store.workspaces.items || []
-      return items.find((item) => samePath(item.path, remote.stub))
+      return workspaceItemForRow(remote)
     }
 
     // ------------------------------------------------- workspace status dots
@@ -1322,8 +1412,14 @@ window.__ModuleLoader__.load({
       .rd-card { border:1px solid var(--dsw-alias-border-l1, rgba(15,23,42,.1));border-radius:11px;padding:12px 13px;background:var(--dsw-alias-bg-layer-1,#fff);position:relative;cursor:pointer }
       .rd-card:hover { border-color:rgba(15,23,42,.22);box-shadow:0 2px 8px rgba(16,24,40,.05) }
       .rd-card .stripe2 { position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0 }
-      .rd-card .top2 { display:flex;align-items:center;gap:7px }
-      .rd-card .nm3 { font-size:12.5px;font-weight:600 }
+      .rd-card .top2 { display:flex;align-items:center;gap:7px;min-width:0 }
+      .rd-card .nm3 { font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0 }
+      .rd-card .rd-wsacts { margin-left:auto;display:flex;align-items:center;gap:2px;opacity:.62;transition:opacity .12s }
+      .rd-card:hover .rd-wsacts, .rd-card:focus-within .rd-wsacts { opacity:1 }
+      .rd-card .rd-wsacts .rd-ibtn { width:24px;height:24px }
+      .rd-card.rd-card-orphan { border-style:dashed;opacity:.88 }
+      .rd-orphans { margin-top:10px }
+      .rd-orphans summary { cursor:pointer;font-size:10.5px;color:var(--dsw-alias-label-secondary,#8f959e) }
       .rd-card .path2 { margin-top:7px;font-family:ui-monospace,Consolas,monospace;font-size:10.5px;color:var(--dsw-alias-label-secondary,#5f6672);background:var(--dsw-alias-bg-layer-2, rgba(15,23,42,.035));border-radius:6px;padding:5px 7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap }
       .rd-card .foot2 { display:flex;align-items:center;gap:8px;margin-top:9px;font-size:10.5px;color:var(--dsw-alias-label-secondary,#8f959e) }
       .rd-card .foot2 .go2 { margin-left:auto;color:#1d6fc4;font-size:11px }
@@ -1331,6 +1427,7 @@ window.__ModuleLoader__.load({
       .rd-card.add2:hover { border-color:#a9c9ec;color:#1d6fc4 }
       .rd-sess { display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--dsw-alias-border-l1, rgba(15,23,42,.06));cursor:pointer }
       .rd-sess:hover { background:var(--dsw-alias-bg-layer-2, rgba(15,23,42,.03)) }
+      .rd-sess.rd-sess-archived { opacity:.72 }
       .rd-sess .t2 { font-size:12.5px }
       .rd-sess .tag2 { font-size:9.5px;color:var(--dsw-alias-label-secondary,#8f959e);border:1px solid var(--dsw-alias-border-l1, rgba(15,23,42,.12));border-radius:4px;padding:1px 4px }
       .rd-sess .m2 { margin-left:auto;font-size:10.5px;color:var(--dsw-alias-label-secondary,#8f959e) }
@@ -1445,6 +1542,7 @@ window.__ModuleLoader__.load({
       .rd-modal { background:var(--dsw-alias-bg-layer-1,#fff);color:var(--dsw-alias-label-primary,#1f2329);border-radius:16px;box-shadow:0 30px 80px rgba(15,23,42,.3);display:flex;flex-direction:column;overflow:hidden }
       .rd-modal-host { width:980px;height:648px }
       .rd-modal-ws { width:1040px;height:636px }
+      .rd-modal-rename { width:min(460px, calc(100vw - 40px)); }
       .rd-mhead3 { display:flex;align-items:center;padding:16px 20px 12px;border-bottom:1px solid var(--dsw-alias-border-l1, rgba(15,23,42,.08)) }
       .rd-mtitle { font-size:14px;font-weight:700 }
       .rd-msub { font-size:11px;color:var(--dsw-alias-label-secondary,#8f959e);margin-top:2px }
@@ -2242,6 +2340,13 @@ window.__ModuleLoader__.load({
       emit()
     }
 
+    function openRenameDialog(row) {
+      if (!isRegisteredRow(row)) return
+      store.dialog = { kind: 'rename', row }
+      store.open = false
+      emit()
+    }
+
     function closeDialog() {
       store.dialog = null
       emit()
@@ -2254,10 +2359,71 @@ window.__ModuleLoader__.load({
         className: 'rd-overlay',
         onMouseDown: (event) => { if (event.target === event.currentTarget) closeDialog() },
       },
-        h('div', { className: 'rd-modal ' + (dialog.kind === 'host' ? 'rd-modal-host' : 'rd-modal-ws') },
+        h('div', { className: 'rd-modal ' + (dialog.kind === 'host' ? 'rd-modal-host' : dialog.kind === 'workspace' ? 'rd-modal-ws' : 'rd-modal-rename') },
           dialog.kind === 'host'
             ? h(HostDialog, { record: dialog.record })
-            : h(WorkspaceDialog, { hostId: dialog.hostId }),
+            : dialog.kind === 'workspace'
+              ? h(WorkspaceDialog, { hostId: dialog.hostId })
+              : h(RenameWorkspaceDialog, { row: dialog.row }),
+        ),
+      )
+    }
+
+    function RenameWorkspaceDialog({ row }) {
+      const [title, setTitle] = React.useState(row && (row.title || row.folder) ? String(row.title || row.folder) : '')
+      const [busy, setBusy] = React.useState(false)
+      const [error, setError] = React.useState('')
+
+      const save = () => {
+        const next = title.trim()
+        if (next.length === 0) {
+          setError('名称不能为空')
+          return
+        }
+        setBusy(true)
+        setError('')
+        void (async () => {
+          try {
+            await call('/workspaces', { method: 'PATCH', body: { stub: row.stub, title: next } })
+            closeDialog()
+            await refresh()
+          } catch (failure) {
+            setError(failure)
+          }
+          setBusy(false)
+        })()
+      }
+
+      return h(React.Fragment, null,
+        h('div', { className: 'rd-dlg-head' },
+          h('div', null,
+            h('div', { className: 't' }, '重命名工作区'),
+            h('div', { className: 's' }, row && row.path ? row.path : ''),
+          ),
+          h('button', { className: 'rd-dlg-x', onClick: closeDialog, title: '关闭' }, h(Icon, { name: 'x', size: 14 })),
+        ),
+        h('div', { className: 'rd-dlg-body' },
+          h('div', { className: 'rd-dlg-field' },
+            h('div', { className: 'rd-dlg-label' }, '侧栏显示名称'),
+            h('input', {
+              className: 'rd-input',
+              value: title,
+              autoFocus: true,
+              maxLength: 120,
+              placeholder: '例如：vm03 · code',
+              onChange: (event) => setTitle(event.target.value),
+              onKeyDown: (event) => {
+                if (event.key === 'Enter' && !busy) save()
+                if (event.key === 'Escape') closeDialog()
+              },
+            }),
+          ),
+          error ? h('div', { className: 'rd-err' }, typeof error === 'string' ? error : friendlyText(error)) : null,
+        ),
+        h('div', { className: 'rd-dlg-foot' },
+          h('div', { className: 'rd-dlg-hint' }, '只改显示名，不改远程目录和会话记录'),
+          h('button', { className: 'rd-btn ghost', onClick: closeDialog, disabled: busy }, '取消'),
+          h('button', { className: 'rd-btn primary', onClick: save, disabled: busy || title.trim().length === 0 }, busy ? '保存中…' : '保存'),
         ),
       )
     }
@@ -2317,7 +2483,7 @@ window.__ModuleLoader__.load({
             await refresh()
             closeDialog()
           } catch (failure) {
-            setError(failure instanceof Error ? failure.message : String(failure))
+            setError(failure)
           }
           setBusy('')
         })()
@@ -2633,7 +2799,7 @@ window.__ModuleLoader__.load({
             setPendingDelete('')
             await refresh()
           } catch (failure) {
-            setError(failure instanceof Error ? failure.message : String(failure))
+            setError(failure)
           }
           setBusy('')
         })()
@@ -2659,14 +2825,14 @@ window.__ModuleLoader__.load({
         ),
         h('button', { className: 'rd-btn primary rd-wsadd', disabled: busy !== '' || !host || targetPath.length === 0, onClick: add },
           busy === 'add' ? '添加中…' : '添加工作区'),
-        error ? h('div', { className: 'rd-err', style: { marginTop: 8 } }, friendlyText(error)) : null,
+          error ? h('div', { className: 'rd-err', style: { marginTop: 8 } }, typeof error === 'string' ? error : friendlyText(error)) : null,
         h('div', { className: 'rd-wsdivider' }),
         h('div', { className: 'rd-formhint', style: { margin: '0 0 6px' } }, '已在 ' + (host ? host.name : '') + ' 的工作区 · ' + existing.length),
         existing.length === 0
           ? h('div', { className: 'rd-formhint' }, '还没有工作区。')
           : existing.map((row) => h('div', { key: row.stub, className: 'rd-exist' },
             h(Dot, { state: row.connected ? 'connected' : 'disconnected' }),
-            h('span', { className: 'rd-existpath' }, row.path),
+            h('span', { className: 'rd-existpath' }, row.path + (isRegisteredRow(row) ? '' : ' · 未注册')),
             pendingDelete === row.stub
               ? h('span', { className: 'rd-confirm' },
                 h('button', { className: 'rd-mini danger', disabled: busy !== '', onClick: () => removeWorkspace(row.stub) }, '确认移除'),
@@ -2849,16 +3015,37 @@ window.__ModuleLoader__.load({
     // ---------------------------------------------------------------- console
 
     function sessionsForHost(hostId) {
-      const ids = store.sessions.ids || []
+      const archived = archivedSessionSet()
+      const sessions = store.sessions || { ids: [], byId: {} }
       const out = []
-      for (const id of ids) {
-        const summary = store.sessions.byId ? store.sessions.byId[id] : undefined
-        if (!summary) continue
-        const remote = remoteForSession(id)
-        if (remote && remote.connectionId === hostId) out.push({ summary, remote })
+      for (const row of remoteWorkspaces()) {
+        if (row.connectionId !== hostId) continue
+        const item = workspaceItemForRow(row)
+        for (const summary of workspaceSessionStats(item, sessions, archived).active) {
+          out.push({ summary, remote: row })
+        }
       }
       out.sort((a, b) => (b.summary.updatedAt || 0) - (a.summary.updatedAt || 0))
       return out
+    }
+
+    function archivedSessionsForHost(hostId) {
+      const archived = archivedSessionSet()
+      const sessions = store.sessions || { ids: [], byId: {} }
+      const out = []
+      for (const row of remoteWorkspaces()) {
+        if (row.connectionId !== hostId) continue
+        const item = workspaceItemForRow(row)
+        for (const summary of workspaceSessionStats(item, sessions, archived).archived) {
+          out.push({ summary, remote: row })
+        }
+      }
+      out.sort((a, b) => (b.summary.updatedAt || 0) - (a.summary.updatedAt || 0))
+      return out
+    }
+
+    function workspaceStatsFor(row) {
+      return workspaceSessionStats(workspaceItemForRow(row), store.sessions || { ids: [], byId: {} }, archivedSessionSet())
     }
 
     // ---------------------------------------------------------------- terminal + ports
@@ -4413,6 +4600,17 @@ window.__ModuleLoader__.load({
       const [query, setQuery] = React.useState('')
       const quickPins = useStore((s) => s.quickPins || [])
       const [pinHint, setPinHint] = React.useState('')
+      const [pendingRemove, setPendingRemove] = React.useState('')
+      const notice = useStore((s) => s.notice)
+
+      React.useEffect(() => {
+        if (!notice) return undefined
+        const timer = setTimeout(() => {
+          store.notice = ''
+          emit()
+        }, 5000)
+        return () => clearTimeout(timer)
+      }, [notice])
 
       if (view === 'settings') {
         return h('div', { className: 'rd-console' },
@@ -4461,8 +4659,11 @@ window.__ModuleLoader__.load({
         )
       }
 
-      const hostWorkspaces = workspaces.filter((row) => row.connectionId === host.id && (!filter || (row.folder + ' ' + row.path).toLowerCase().includes(filter)))
-      const hostSessions = sessionsForHost(host.id).filter((row) => !filter || (row.summary.displayTitle || '').toLowerCase().includes(filter))
+      const hostWorkspacesAll = workspaces.filter((row) => row.connectionId === host.id && (!filter || (row.folder + ' ' + (row.title || '') + ' ' + row.path).toLowerCase().includes(filter)))
+      const hostWorkspaces = hostWorkspacesAll.filter((row) => isRegisteredRow(row))
+      const orphanWorkspaces = hostWorkspacesAll.filter((row) => !isRegisteredRow(row))
+      const hostSessions = sessionsForHost(host.id).filter((row) => !filter || (row.summary.title || row.summary.displayTitle || '').toLowerCase().includes(filter))
+      const hostArchived = archivedSessionsForHost(host.id).filter((row) => !filter || (row.summary.title || row.summary.displayTitle || '').toLowerCase().includes(filter))
       const color = colorOf(host.color)
       const hostIssue = host.error ? friendlyError(host.error) : null
 
@@ -4487,16 +4688,94 @@ window.__ModuleLoader__.load({
       }
 
       const openWorkspaceRow = (row) => {
-        const item = (store.workspaces.items || []).find((entry) => samePath(entry.path, row.stub))
-        if (item === undefined) { store.notice = '这个工作区不在 DSH 注册表里'; emit(); return }
+        const item = workspaceItemForRow(row)
+        if (item === undefined) {
+          store.notice = '这个工作区已从 DSH 侧栏删除；可在“孤立工作区”里清理本地占位目录'
+          emit()
+          return
+        }
         store.consoleHost = host.id
         const ui = ctxRef ? ctxRef.get('uiWorkspace') : undefined
         if (ui) ui.openWorkspace(item.workspaceId)
       }
 
       const openSessionRow = (summary) => {
+        if (archivedSessionSet().has(summary.id)) {
+          store.notice = '已归档的会话暂时无法查看，请先在 DSH 侧栏取消归档'
+          emit()
+          return
+        }
+        if (summary.origin === 'subagent' || summary.origin === 'side') {
+          store.notice = '子智能体会话请在父会话的 Agent 视图打开'
+          emit()
+          return
+        }
         const ui = ctxRef ? ctxRef.get('uiWorkspace') : undefined
         if (ui) ui.openSession(summary.id)
+      }
+
+      const removeWorkspaceRow = (row) => {
+        store.busy = 'ws-remove'
+        store.notice = ''
+        emit()
+        void (async () => {
+          try {
+            await call('/workspaces?stub=' + encodeURIComponent(row.stub), { method: 'DELETE' })
+            setPendingRemove('')
+            await refresh()
+          } catch (failure) {
+            store.notice = friendlyText(failure)
+          } finally {
+            store.busy = ''
+            emit()
+          }
+        })()
+      }
+
+      const renderWorkspaceCard = (row, orphan) => {
+        const item = workspaceItemForRow(row)
+        const stats = workspaceStatsFor(row)
+        const title = row.title || (item && item.title) || row.folder
+        const confirming = pendingRemove === row.stub
+        return h('div', {
+          key: row.stub,
+          className: 'rd-card' + (orphan ? ' rd-card-orphan' : ''),
+          onClick: () => openWorkspaceRow(row),
+        },
+          h('span', { className: 'stripe2', style: { background: colorOf(row.color) } }),
+          h('div', { className: 'top2' },
+            h(Icon, { name: 'folder', size: 13, style: { color: colorOf(row.color) } }),
+            h('span', { className: 'nm3' }, title),
+            h('span', { className: 'rd-wsacts', onClick: (event) => event.stopPropagation() },
+              orphan ? null : h('button', {
+                className: 'rd-ibtn',
+                title: '重命名工作区',
+                disabled: busy !== '',
+                onClick: () => openRenameDialog(row),
+              }, h(Icon, { name: 'edit', size: 12 })),
+              h('button', {
+                className: 'rd-ibtn',
+                title: orphan ? '清理本地占位目录' : '移除工作区',
+                disabled: busy !== '',
+                onClick: () => setPendingRemove(row.stub),
+              }, h(Icon, { name: 'trash', size: 12 })),
+            ),
+            orphan ? h('span', { className: 'pill', style: { fontSize: 9.5, height: 18, padding: '0 5px' } }, '未注册') : null,
+          ),
+          h('div', { className: 'path2' }, row.path),
+          h('div', { className: 'foot2' },
+            h('span', null, stats.activeCount + ' 个活跃会话'),
+            stats.archivedCount > 0 ? h('span', null, '·') : null,
+            stats.archivedCount > 0 ? h('span', null, stats.archivedCount + ' 已归档') : null,
+            h('span', null, '·'),
+            h('span', null, orphan ? '已从侧栏删除' : (ago(item && item.updatedAt) || '未使用')),
+            confirming
+              ? h('span', { className: 'rd-confirm' },
+                  h('button', { className: 'rd-mini danger', disabled: busy !== '', onClick: (event) => { event.stopPropagation(); removeWorkspaceRow(row) } }, '确认移除'),
+                  h('button', { className: 'rd-mini', disabled: busy !== '', onClick: (event) => { event.stopPropagation(); setPendingRemove('') } }, '取消'))
+              : h('span', { className: 'go2' }, '打开 ›'),
+          ),
+        )
       }
 
       const rail = (rows, label) => rows.length === 0 ? null : h(React.Fragment, null,
@@ -4537,7 +4816,7 @@ window.__ModuleLoader__.load({
         h('div', { className: 'rd-ctop' },
           h('button', { className: 'rd-btn ghost', onClick: returnToConversation, title: '返回对话' }, h(Icon, { name: 'arrowleft', size: 13 }), '返回对话'),
           h('span', { className: 't' }, PRODUCT_NAME),
-          h('span', { className: 's' }, connected.length + ' 台在线 · ' + workspaces.length + ' 个工作区'),
+          h('span', { className: 's' }, connected.length + ' 台在线 · ' + workspaces.filter((row) => isRegisteredRow(row)).length + ' 个工作区'),
           h('div', { className: 'r' },
             h('label', { className: 'rd-csearch' },
               h(Icon, { name: 'search', size: 13 }),
@@ -4573,6 +4852,7 @@ window.__ModuleLoader__.load({
               h('span', { className: 't', title: hostIssue ? (hostIssue.title + ' — ' + hostIssue.hint) : '' },
                 hostIssue ? hostIssue.title : (host.status === 'connected' ? '连接正常' : '未连接')),
             ),
+            notice ? h('div', { className: 'rd-err', style: { margin: '0 0 8px' } }, notice) : null,
             activeTab === 'overview' ? null : (activeTab === 'terminal' ? h(TerminalPanel, { host }) : activeTab === 'files' ? h(FilePanel, { host }) : activeTab === 'memory' ? h(MemoryPanel, { host, hostWorkspaces }) : h(PortsPanel, { host })),
             h('div', { className: 'rd-overview', style: { display: activeTab === 'overview' ? 'contents' : 'none' } },
             h('div', { className: 'rd-chead' },
@@ -4614,7 +4894,7 @@ window.__ModuleLoader__.load({
 
             h('div', { className: 'rd-stats' },
               h('div', { className: 'rd-stat' }, h('div', { className: 'k' }, '工作区'), h('div', { className: 'v' }, String(hostWorkspaces.length))),
-              h('div', { className: 'rd-stat' }, h('div', { className: 'k' }, '会话'), h('div', { className: 'v' }, String(hostSessions.length))),
+              h('div', { className: 'rd-stat' }, h('div', { className: 'k' }, '会话'), h('div', { className: 'v' }, String(hostSessions.length), hostArchived.length > 0 ? h('small', null, '· ' + hostArchived.length + ' 已归档') : null)),
               h('div', { className: 'rd-stat' }, h('div', { className: 'k' }, '端口转发'), h('div', { className: 'v' }, String(((state && state.forwards) || []).filter((row) => row.connectionId === host.id).length), h('small', null, '运行中'))),
               h('div', { className: 'rd-stat' }, h('div', { className: 'k' }, '往返延迟'), h('div', { className: 'v' }, host.latencyMs ? String(host.latencyMs) : '—', h('small', null, 'ms'))),
             ),
@@ -4628,39 +4908,28 @@ window.__ModuleLoader__.load({
               ),
             ),
 
-            hostWorkspaces.length === 0
-              ? h('div', { className: 'rd-empty' }, '这台机器还没有工作区。', h('div', null,
-                h('button', { className: 'rd-btn primary', onClick: () => startBrowserFromConsole(host) }, h(Icon, { name: 'plus', size: 13 }), '在远程目录中新建')))
-              : h('div', { className: 'rd-cards' },
-                hostWorkspaces.map((row) => {
-                  const item = (store.workspaces.items || []).find((entry) => samePath(entry.path, row.stub))
-                  const count = hostSessions.filter((entry) => entry.remote.stub === row.stub).length
-                  return h('div', { key: row.stub, className: 'rd-card', onClick: () => openWorkspaceRow(row) },
-                    h('span', { className: 'stripe2', style: { background: colorOf(row.color) } }),
-                    h('div', { className: 'top2' },
-                      h(Icon, { name: 'folder', size: 13, style: { color: colorOf(row.color) } }),
-                      h('span', { className: 'nm3' }, row.folder || row.title),
-                      item === undefined ? h('span', { className: 'pill', style: { fontSize: 9.5, height: 18, marginLeft: 'auto', padding: '0 5px' } }, '未注册') : null,
-                    ),
-                    h('div', { className: 'path2' }, row.path),
-                    h('div', { className: 'foot2' },
-                      h('span', null, count + ' 个会话'),
-                      h('span', null, '·'),
-                      h('span', null, ago(item && item.updatedAt) || '未使用'),
-                      h('span', { className: 'go2' }, '打开 ›'),
-                    ),
-                  )
-                }),
-                h('div', { className: 'rd-card add2', onClick: () => startBrowserFromConsole(host) },
-                  h(Icon, { name: 'plus', size: 14 }), '从远程目录新建工作区'),
+            h(React.Fragment, null,
+              hostWorkspaces.length === 0
+                ? h('div', { className: 'rd-empty' }, '这台机器还没有已注册的工作区。', h('div', null,
+                  h('button', { className: 'rd-btn primary', onClick: () => startBrowserFromConsole(host) }, h(Icon, { name: 'plus', size: 13 }), '在远程目录中新建')))
+                : h('div', { className: 'rd-cards' },
+                  hostWorkspaces.map((row) => renderWorkspaceCard(row, false)),
+                  h('div', { className: 'rd-card add2', onClick: () => startBrowserFromConsole(host) },
+                    h(Icon, { name: 'plus', size: 14 }), '从远程目录新建工作区'),
+                ),
+              orphanWorkspaces.length === 0 ? null : h('details', { className: 'rd-orphans' },
+                h('summary', null, '孤立工作区（未注册） · ' + orphanWorkspaces.length),
+                h('div', { className: 'rd-hint' }, '这些占位目录已从 DSH 侧栏删除；清理只删本地 .dsh-remote.json 目录，不影响远端。'),
+                h('div', { className: 'rd-cards' }, orphanWorkspaces.map((row) => renderWorkspaceCard(row, true))),
               ),
+            ),
 
             h('div', { className: 'rd-csect' },
               h('span', { className: 'st2' }, '最近会话'),
-              h('span', { className: 'ct2' }, hostSessions.length + ' 个 · 按更新时间'),
+              h('span', { className: 'ct2' }, hostSessions.length + ' 个活跃' + (hostArchived.length > 0 ? ' · ' + hostArchived.length + ' 个已归档' : '') + ' · 按更新时间'),
             ),
             hostSessions.length === 0
-              ? h('div', { className: 'rd-hint' }, '这台机器上还没有会话。')
+              ? h('div', { className: 'rd-hint' }, '这台机器上还没有活跃的工作区会话。')
               : h('div', null,
                 hostSessions.slice(0, 6).map((row) => h('div', { key: row.summary.id, className: 'rd-sess', onClick: () => openSessionRow(row.summary) },
                   h('span', { className: 'rd-badge', style: { background: colorOf(row.remote.color), width: 18, height: 18 } }, h(Icon, { name: 'term', size: 10 })),
@@ -4669,6 +4938,25 @@ window.__ModuleLoader__.load({
                   h('span', { className: 'm2' }, ago(row.summary.updatedAt)),
                 )),
               ),
+            hostArchived.length === 0 ? null : h(React.Fragment, null,
+              h('div', { className: 'rd-csect' },
+                h('span', { className: 'st2' }, '已归档会话'),
+                h('span', { className: 'ct2' }, hostArchived.length + ' 个 · 不计入活跃'),
+              ),
+              h('div', null,
+                hostArchived.slice(0, 6).map((row) => h('div', {
+                  key: row.summary.id,
+                  className: 'rd-sess rd-sess-archived',
+                  title: '已归档会话：先在 DSH 侧栏取消归档后查看',
+                  onClick: () => openSessionRow(row.summary),
+                },
+                  h('span', { className: 'rd-badge', style: { background: colorOf(row.remote.color), width: 18, height: 18 } }, h(Icon, { name: 'term', size: 10 })),
+                  h('span', { className: 't2' }, row.summary.title || row.summary.displayTitle || '未命名会话'),
+                  h('span', { className: 'tag2' }, '已归档'),
+                  h('span', { className: 'm2' }, ago(row.summary.updatedAt)),
+                )),
+              ),
+            ),
 
             ),
           ),
@@ -5096,6 +5384,14 @@ window.__ModuleLoader__.load({
         downloadFocusHandler = null
         workspaceStatusCss = ''
       }, 'remote-deck: styles')
+    }
+
+    try {
+      if (globalThis.__RD_TEST_HOOKS__ === true) {
+        globalThis.__RD_TEST__ = { workbenchSessionVisible, workspaceSessionRows, workspaceSessionStats, friendlyError }
+      }
+    } catch {
+      /* test hooks are optional */
     }
 
     return { inject: ['slots'], apply }

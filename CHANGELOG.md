@@ -11,6 +11,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - v1.1.0: full xterm.js terminal, i18n (zh/en), explicit debug switch, virtualized large folders.
 
+## [1.6.14] - 2026-12-14
+
+### Fixed
+
+- Workbench workspaces now follow DSH's workspace registry instead of the
+  local stub scan: a workspace removed from the DSH sidebar is no longer shown
+  as a normal workspace. The leftover marker-only stub is listed separately as
+  an orphan and can be cleaned up; deleting it no longer fails with
+  `REMOTE_DECK_NOT_REGISTERED`.
+- Workspace cards can be renamed from the workbench. The title is stored in
+  the DSH registry and shown on the card; the remote path and session logs are
+  unchanged.
+- Workbench sessions now use `workspace.sessionIds` and the global
+  `archivedSessionIds` instead of guessing by cwd prefix. Stray sessions and
+  sessions from a previous use of the same remote path no longer appear under
+  a newly added workspace.
+- Subagent/side, blank and archived sessions are filtered like DSH's own
+  sidebar. Archived sessions are shown in a separate "已归档会话" section and
+  are not counted as active; opening one now points the user to unarchive it
+  instead of calling the ordinary session route.
+
+### Compatibility
+
+- Verified against DSH 0.3.0-rc.2: Remote Deck needs no API changes. The rc.2
+  upgrade guide only retires the optional CUA bundle (`@deepseek-ai/dsh-cua-bundle`);
+  the workspace, session, web-server and sidebar surfaces Remote Deck uses are
+  unchanged. The CUA retirement is a DSH profile migration, not a Remote Deck
+  change.
+
 ## [1.6.13] - 2026-12-14
 
 ### Fixed
