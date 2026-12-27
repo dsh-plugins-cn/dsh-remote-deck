@@ -30,7 +30,8 @@ test('listWorkspaces exposes the registry workspaceId for a marked stub', () => 
         id: 'workspace-id-1',
         path: dir,
         title: 'dev · demo',
-        record: { createdAt: '2026-11-16T00:00:00.000Z' },
+        createdAt: '2026-11-16T00:00:00.000Z',
+        updatedAt: '2026-11-16T00:00:00.000Z',
       }],
     }
     const routing = new Routing({

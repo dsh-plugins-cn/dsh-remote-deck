@@ -23,7 +23,8 @@ function makeRegistry(records) {
     id: row.id,
     path: row.path,
     title: row.title,
-    record: { createdAt: row.createdAt || '2026-01-01T00:00:00.000Z' },
+    createdAt: row.createdAt || '2026-01-01T00:00:00.000Z',
+    updatedAt: row.createdAt || '2026-01-01T00:00:00.000Z',
     setTitle: async (title) => { rows.find((entry) => entry.id === row.id).title = title },
   }))
   return {

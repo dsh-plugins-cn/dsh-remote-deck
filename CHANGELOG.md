@@ -11,6 +11,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - v1.1.0: full xterm.js terminal, i18n (zh/en), explicit debug switch, virtualized large folders.
 
+## [1.6.15] - 2026-12-27
+
+### Compatibility
+
+- DSH 0.4.0-rc.1: a Workspace no longer has a `path` field. The workspace registry now exposes each Workspace's primary directory through `registry.environments.mainDirectory(defaultEnvironmentId)`. Remote Deck reads that directory on 0.4 and keeps `entity.path` on 0.3, so mapped remote stubs retain their DSH workspace id, custom title, creation time and registry order in `/state`, the workbench, workspace counts and API responses.
+- The same dual-version directory lookup now covers creating a workspace, the realpath fallback used to resolve a registered stub, startup restoration of missing `.dsh-remote.json` markers, and re-registration after a remote-deck workspace alias moved. These paths no longer silently skip every workspace on DSH 0.4.
+- Reading `createdAt` now uses the public Workspace field instead of the private `entity.record`. New 0.4 Workspaces whose primary directory is shared by multiple registrations resolve to the first one in registry order, matching the registry's own `resolveByPath` behaviour.
+- Verified on DSH 0.3.0-rc.5 and on an isolated DSH 0.4.0-rc.1 Web instance. The rest of Remote Deck's Host/Client contracts used by this release were checked against the 0.4 package and remain compatible.
+
 ## [1.6.14] - 2026-12-14
 
 ### Fixed

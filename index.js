@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url'
 import { createApi } from './lib/api.js'
 import { ConnectionStore, RemoteHost, Secrets, ssh2SelfTest } from './lib/connection.js'
 import { ForwardManager } from './lib/forwards.js'
-import { Routing } from './lib/routing.js'
+import { Routing, workspaceDirectory } from './lib/routing.js'
 import { readSshConfig } from './lib/ssh-config.js'
 import { MemoryService } from './lib/memory/index.js'
 import { TerminalManager } from './lib/terminal.js'
@@ -41,7 +41,7 @@ function isInsidePath(child, root) {
   return rel.length > 0 && !rel.startsWith('..') && !isAbsolute(rel)
 }
 
-const BUILD = '1.6.14'
+const BUILD = '1.6.15'
 const diagnostics = { pid: process.pid, ssh2: 'pending', ssh2Error: '', checkedAt: 0 }
 void ssh2SelfTest().then((result) => {
   diagnostics.ssh2 = result.ok ? 'ok' : 'failed'
@@ -664,7 +664,7 @@ export function apply(ctx) {
     if (roots.length === 0) return
     for (const entity of [...registry.list()]) {
       try {
-        const dir = typeof entity.path === 'string' ? entity.path : ''
+        const dir = workspaceDirectory(registry, entity)
         if (dir.length === 0 || !roots.some((root) => isInsidePath(dir, root))) continue
         const markerPath = join(dir, '.dsh-remote.json')
         if (existsSync(markerPath)) continue
@@ -697,8 +697,10 @@ export function apply(ctx) {
       const roots = [WORKSPACE_ROOT, LEGACY_WORKSPACE_ROOT].filter((root) => existsSync(root))
       for (const entity of [...registry.list()]) {
         try {
-          const canonical = await realpath(entity.path)
-          if (canonical === entity.path) continue
+          const directory = workspaceDirectory(registry, entity)
+          if (directory.length === 0) continue
+          const canonical = await realpath(directory)
+          if (canonical === directory) continue
           if (!roots.some((root) => canonical.toLowerCase().startsWith(root.toLowerCase()))) continue
           const title = entity.title
           await registry.delete(entity.id)
