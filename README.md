@@ -36,7 +36,7 @@ addresses and paths are demo data (`dev-box`, `203.0.113.10`, `/srv/demo-app`).
 | Area | What you get |
 | --- | --- |
 | Connections | Multiple hosts, key or password auth, `~/.ssh/config` import, connection test with OS/latency, per-host auto-connect (off by default; toggle in the dialog, quick panel or console), keepalive and backoff reconnect |
-| Workspaces | Browse remote folders with breadcrumbs, filters and keyboard navigation; add one as a DSH workspace; custom sidebar name; remove locally without touching the remote directory. Each remote workspace row shows a small connection status dot in the grouped/tree sidebar view |
+| Workspaces | Browse remote folders with breadcrumbs, filters and keyboard navigation; add one as a DSH workspace; custom sidebar name; hide an unused remote workspace from the native workspace menu or Console and restore it there later (nothing is deleted and files/sessions stay intact); remove locally without touching the remote directory. Each remote workspace row shows a small connection status dot in the grouped/tree sidebar view |
 | Sessions | Remote sessions get a header pill and a hover line; local sessions are unchanged. Sidebar session rows keep DSH's native leading cell, so remote and local rows align exactly |
 | Console | Machine rail, host overview, stats, workspace cards, recent sessions, search, and a remote file browser with download / save-to-local / reveal |
 | Downloads | Remote and local source files save through the same local transfer panel: bytes, speed, ETA, cancel and a persistent result/history. Default is a save dialog every time; Settings → 下载 can use a fixed directory instead |

@@ -77,6 +77,8 @@ window.__ModuleLoader__.load({
       selectedHost: '',
       quickPins: [],
       toasts: [],
+      hiddenWorkspaceIds: [],
+      visibilityBusy: '',
       listeners: new Set(),
       workspaces: { items: [], archivedSessionIds: [], pinnedSessionIds: [] },
       sessions: { ids: [], byId: {} },
@@ -156,6 +158,15 @@ window.__ModuleLoader__.load({
       if (code === 'REMOTE_DECK_BAD_TITLE') {
         return make('名称不合法', '名称不能为空，且不能超过 120 个字符。')
       }
+      if (code === 'REMOTE_DECK_UNKNOWN_WORKSPACE') {
+        return make('工作区已不存在', '它可能已从 DSH 删除或尚未注册；刷新后再试。')
+      }
+      if (code === 'REMOTE_DECK_HIDDEN_LIMIT') {
+        return make('已隐藏的工作区过多', '请先恢复一部分不再隐藏的工作区后再试。')
+      }
+      if (code === 'REMOTE_DECK_BAD_WORKSPACE_ID' || code === 'REMOTE_DECK_BAD_VISIBILITY') {
+        return make('隐藏状态请求无效', '刷新页面后再试。')
+      }
       if (code === 'workspace/not-found') {
         return make('工作区已不存在', '刷新工作台后再试。')
       }
@@ -224,20 +235,43 @@ window.__ModuleLoader__.load({
     }
 
     /** Success/informational toast. pushToast() maps its argument as an error. */
-    function pushInfo(text) {
+    function pushInfo(text, options) {
+      const opts = options && typeof options === 'object' ? options : {}
       const now = Date.now()
       const first = store.toasts[0]
       if (first && first.title === text && now - first.at < 2000) return
       toastSeq += 1
-      const item = { id: toastSeq, at: now, level: 'ok', title: String(text), hint: '', detail: '' }
+      const action = opts.action && typeof opts.action.run === 'function'
+        ? { label: String(opts.action.label || '撤销'), run: opts.action.run }
+        : null
+      const item = {
+        id: toastSeq,
+        at: now,
+        level: 'ok',
+        title: String(text),
+        hint: String(opts.hint || ''),
+        detail: '',
+        action,
+      }
       store.toasts = [item, ...store.toasts].slice(0, 2)
       emit()
+      const lifetime = action !== null ? 6500 : 3000
       const timer = setTimeout(() => {
         store.toasts = store.toasts.filter((toast) => toast.id !== item.id)
         toastTimers.delete(item.id)
         emit()
-      }, 3000)
+      }, lifetime)
       toastTimers.set(item.id, timer)
+    }
+
+    function runToastAction(id) {
+      const item = store.toasts.find((toast) => toast.id === id)
+      if (!item || !item.action) return
+      const action = item.action
+      dismissToast(id)
+      Promise.resolve()
+        .then(() => action.run())
+        .catch((failure) => pushToast(failure))
     }
 
     function dismissToast(id) {
@@ -954,11 +988,20 @@ window.__ModuleLoader__.load({
         emit()
         return
       }
+      const visibilityRevisionAtStart = visibilityRevision
       try {
-        store.state = await call('/state')
+        const nextState = await call('/state')
+        store.state = nextState
+        // A visibility mutation may be in flight while the periodic refresh
+        // started. Do not let an older /state reply overwrite its optimistic
+        // set or the server-confirmed result.
+        if (!visibilityInFlight && visibilityRevisionAtStart === visibilityRevision) {
+          applyHiddenWorkspaceIds(nextState.hiddenWorkspaceIds)
+        }
         store.error = ''
         store.ready = true
         syncWorkspaceStatusStyles()
+        syncWorkspaceVisibilityStyles()
       } catch (error) {
         store.error = error instanceof Error ? error.message : String(error)
       }
@@ -975,6 +1018,7 @@ window.__ModuleLoader__.load({
         /* services appear after boot */
       }
       syncWorkspaceStatusStyles()
+      syncWorkspaceVisibilityStyles()
       emit()
     }
 
@@ -1087,6 +1131,191 @@ window.__ModuleLoader__.load({
       return workspaceItemForRow(remote)
     }
 
+    // ------------------------------------------------- workspace visibility
+
+    const WORKSPACE_VISIBILITY_STYLE_ATTR = 'data-rd-ws-hidden'
+    const WORKSPACE_MENU_ICON_KEY = 'remote-deck.workspaceHidden'
+    const MAX_HIDDEN_WORKSPACES = 2000
+    const MAX_WORKSPACE_ID_LENGTH = 200
+    let workspaceVisibilityCss = ''
+    let visibilityLayerEnabled = false
+    let visibilityInFlight = false
+    let visibilityRevision = 0
+
+    function isValidWorkspaceId(value) {
+      return typeof value === 'string'
+        && value.length > 0
+        && value.length <= MAX_WORKSPACE_ID_LENGTH
+        && !/[\x00-\x20\x7f]/.test(value)
+    }
+
+    /** Mirror the host's validation so a malformed /state reply fails open. */
+    function normalizeHiddenWorkspaceIds(value) {
+      if (!Array.isArray(value)) return []
+      const out = []
+      const seen = new Set()
+      for (const candidate of value) {
+        if (!isValidWorkspaceId(candidate) || seen.has(candidate)) continue
+        seen.add(candidate)
+        out.push(candidate)
+        if (out.length >= MAX_HIDDEN_WORKSPACES) break
+      }
+      return out
+    }
+
+    function hiddenWorkspaceIds() {
+      return normalizeHiddenWorkspaceIds(store.hiddenWorkspaceIds)
+    }
+
+    function applyHiddenWorkspaceIds(value) {
+      const normalized = normalizeHiddenWorkspaceIds(value)
+      store.hiddenWorkspaceIds = normalized
+      // Keep the last Host snapshot consistent with the optimistic/display
+      // set, so debug APIs and future readers never see two different answers.
+      if (store.state && typeof store.state === 'object') store.state.hiddenWorkspaceIds = normalized.slice()
+    }
+
+    function isHiddenWorkspaceRow(row) {
+      if (!row || !isValidWorkspaceId(row.workspaceId)) return false
+      return hiddenWorkspaceIds().includes(row.workspaceId) && isRegisteredRow(row)
+    }
+
+    /**
+     * Resolve hidden ids against the live DSH workspace list and Remote Deck's
+     * own registered rows. Unknown/stale ids are ignored, and a missing
+     * snapshot simply produces no hiding rules (fail open).
+     */
+    function workspaceVisibilityTargets(items, remoteRows, hiddenIds) {
+      const rows = Array.isArray(remoteRows) ? remoteRows : []
+      const hidden = new Set(normalizeHiddenWorkspaceIds(hiddenIds))
+      if (hidden.size === 0) return []
+      const remoteById = new Map()
+      for (const row of rows) {
+        if (!row || !isValidWorkspaceId(row.workspaceId) || remoteById.has(row.workspaceId)) continue
+        remoteById.set(row.workspaceId, row)
+      }
+      const targets = []
+      const seen = new Set()
+      for (const item of Array.isArray(items) ? items : []) {
+        if (!item || !isValidWorkspaceId(item.workspaceId)) continue
+        const workspaceId = item.workspaceId
+        if (!hidden.has(workspaceId) || seen.has(workspaceId) || !remoteById.has(workspaceId)) continue
+        const sessionIds = []
+        const sessionSeen = new Set()
+        for (const sessionId of Array.isArray(item.sessionIds) ? item.sessionIds : []) {
+          if (typeof sessionId !== 'string' || sessionId.length === 0 || sessionId.length > 500 || sessionSeen.has(sessionId)) continue
+          sessionSeen.add(sessionId)
+          sessionIds.push(sessionId)
+        }
+        targets.push({
+          workspaceId,
+          sessionIds,
+          title: String(item.title || remoteById.get(workspaceId).title || ''),
+          path: String(item.path || remoteById.get(workspaceId).stub || ''),
+        })
+        seen.add(workspaceId)
+      }
+      return targets
+    }
+
+    /**
+     * Hide only official sidebar/FlatList rows for registered Remote Deck
+     * workspaces. The outer group wrapper is hidden only when every workspace
+     * inside it is hidden, so a visible nested workspace is never collateral.
+     */
+    function workspaceVisibilityRules(targets) {
+      const list = Array.isArray(targets) ? targets : []
+      const hiddenRowSelectors = []
+      const hiddenHeaderSelectors = []
+      const seenRows = new Set()
+      const seenHeaders = new Set()
+      const addRow = (selector) => {
+        if (seenRows.has(selector)) return
+        seenRows.add(selector)
+        hiddenRowSelectors.push(selector)
+      }
+      const addHeader = (selector) => {
+        if (seenHeaders.has(selector)) return
+        seenHeaders.add(selector)
+        hiddenHeaderSelectors.push(selector)
+      }
+      for (const target of list) {
+        if (!target || !isValidWorkspaceId(target.workspaceId)) continue
+        const workspaceId = cssAttributeValue(target.workspaceId)
+        const header = '[data-row-key="workspace:' + workspaceId + '"]'
+        addHeader(header)
+        addRow(header)
+        addRow('[data-row-key="overflow:' + workspaceId + '"]')
+        for (const sessionId of Array.isArray(target.sessionIds) ? target.sessionIds : []) {
+          if (typeof sessionId !== 'string' || sessionId.length === 0) continue
+          addRow('[data-row-key="session:' + cssAttributeValue(sessionId) + '"]')
+        }
+      }
+      if (hiddenRowSelectors.length === 0) return ''
+      const rules = [hiddenRowSelectors.join(',') + '{display:none!important}']
+      // DSH 0.4 wraps a workspace header row in the row's hover-card span, so
+      // the group section is a div with a direct span child holding the
+      // header. Nested :has() is not valid CSS, hence the explicit span step.
+      // On a browser without :has() only this wrapper cleanup is ignored; the
+      // actual rows still hide.
+      const otherWorkspace = '[data-row-key^="workspace:"]:not(' + hiddenHeaderSelectors.join(',') + ')'
+      for (const header of hiddenHeaderSelectors) {
+        rules.push('div:has(> span > ' + header + '):not(:has(' + otherWorkspace + ')){display:none!important}')
+      }
+      return rules.join('\n')
+    }
+
+    function syncWorkspaceVisibilityStyles() {
+      try {
+        syncWorkspaceVisibilityStylesUnsafe()
+      } catch (error) {
+        // Visibility is a display enhancement. Any mismatch must leave rows
+        // visible rather than break the sidebar or the rest of the UI.
+        workspaceVisibilityCss = ''
+        try {
+          const old = document.querySelector('style[' + WORKSPACE_VISIBILITY_STYLE_ATTR + ']')
+          if (old !== null) old.remove()
+        } catch {
+          /* page might not be ready */
+        }
+        if (boot()?.debug === true) console.warn('[remote-deck] workspace visibility styles:', error)
+      }
+    }
+
+    function syncWorkspaceVisibilityStylesUnsafe() {
+      if (typeof document === 'undefined' || !visibilityLayerEnabled) return
+      const old = document.querySelector('style[' + WORKSPACE_VISIBILITY_STYLE_ATTR + ']')
+      if (!store.ready || store.state === null) {
+        if (old !== null) old.remove()
+        workspaceVisibilityCss = ''
+        return
+      }
+      const targets = workspaceVisibilityTargets(
+        store.workspaces && store.workspaces.items,
+        remoteWorkspaces(),
+        store.hiddenWorkspaceIds,
+      )
+      const css = workspaceVisibilityRules(targets)
+      const info = boot()
+      if (info !== null && info.debug === true) {
+        window.__RD_WS_VISIBILITY__ = { css, targets, sync: syncWorkspaceVisibilityStyles }
+      }
+      if (css === '') {
+        if (old !== null) old.remove()
+        workspaceVisibilityCss = ''
+        return
+      }
+      if (css === workspaceVisibilityCss && old !== null) return
+      let node = old
+      if (node === null) {
+        node = document.createElement('style')
+        node.setAttribute(WORKSPACE_VISIBILITY_STYLE_ATTR, '1')
+        document.head.appendChild(node)
+      }
+      node.textContent = css
+      workspaceVisibilityCss = css
+    }
+
     // ------------------------------------------------- workspace status dots
 
     const WORKSPACE_STATUS_STYLE_ATTR = 'data-rd-ws-status'
@@ -1107,7 +1336,14 @@ window.__ModuleLoader__.load({
     }
 
     function cssAttributeValue(value) {
-      return String(value || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"')
+      let out = ''
+      for (const char of String(value || '')) {
+        const code = char.codePointAt(0)
+        if (char === '\\' || char === '"') out += '\\' + char
+        else if (code === 0 || (code >= 1 && code <= 31) || code === 127) out += '\\' + code.toString(16) + ' '
+        else out += char
+      }
+      return out
     }
 
     /**
@@ -1261,6 +1497,8 @@ window.__ModuleLoader__.load({
       wand: '<path d="M15 4V2M15 10V8M10 6h2M18 6h2M4 20l10-10 2 2-10 10z"/>',
       sliders: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
       lock: '<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+      eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+      eyeoff: '<path d="M3 3l18 18"/><path d="M10.6 5.1A10.9 10.9 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.2 3.1M6.4 6.4C3.7 8.2 2 12 2 12s3.6 7 10 7c1.5 0 2.9-.4 4.1-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
     }
 
     function Icon({ name, size = 16, style }) {
@@ -1420,6 +1658,19 @@ window.__ModuleLoader__.load({
       .rd-card.rd-card-orphan { border-style:dashed;opacity:.88 }
       .rd-orphans { margin-top:10px }
       .rd-orphans summary { cursor:pointer;font-size:10.5px;color:var(--dsw-alias-label-secondary,#8f959e) }
+      .rd-hidden { margin-top:6px }
+      .rd-hiddenlist { border:1px solid var(--dsw-alias-border-l1, rgba(15,23,42,.1));border-radius:11px;overflow:hidden;background:var(--dsw-alias-bg-layer-1,#fff) }
+      .rd-hiddenrow { display:flex;align-items:center;gap:11px;padding:10px 12px;border-top:1px solid var(--dsw-alias-border-l1, rgba(15,23,42,.07)) }
+      .rd-hiddenrow:first-child { border-top:0 }
+      .rd-hiddenrow .hicon { width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:none;background:var(--dsw-alias-bg-layer-2, rgba(15,23,42,.045));color:var(--dsw-alias-label-secondary,#8f959e) }
+      .rd-hiddenrow .hmain { min-width:0;flex:1 }
+      .rd-hiddenrow .hname { font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap }
+      .rd-hiddenrow .hpath { margin-top:3px;font-family:ui-monospace,Consolas,monospace;font-size:10.5px;color:var(--dsw-alias-label-secondary,#8f959e);overflow:hidden;text-overflow:ellipsis;white-space:nowrap }
+      .rd-hiddenrow .hmeta { margin-top:2px;font-size:10.5px;color:var(--dsw-alias-label-secondary,#8f959e) }
+      .rd-hiddenrow .rd-btn { flex:none }
+      .rd-hiddenhint { font-size:10.5px;color:var(--dsw-alias-label-secondary,#8f959e) }
+      [data-rd-theme="dark"] .rd-hiddenrow .hicon { background:rgba(255,255,255,.055) }
+      [data-rd-theme="dark"] .rd-hiddenlist { background:rgba(255,255,255,.018) }
       .rd-card .path2 { margin-top:7px;font-family:ui-monospace,Consolas,monospace;font-size:10.5px;color:var(--dsw-alias-label-secondary,#5f6672);background:var(--dsw-alias-bg-layer-2, rgba(15,23,42,.035));border-radius:6px;padding:5px 7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap }
       .rd-card .foot2 { display:flex;align-items:center;gap:8px;margin-top:9px;font-size:10.5px;color:var(--dsw-alias-label-secondary,#8f959e) }
       .rd-card .foot2 .go2 { margin-left:auto;color:#1d6fc4;font-size:11px }
@@ -1482,15 +1733,18 @@ window.__ModuleLoader__.load({
       .rd-status .t { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
       .rd-status .retry { margin-left: auto; flex: none; color: inherit; cursor: pointer; text-decoration: underline; }
       .rd-status.bad { background: rgba(180,35,24,.08); color: #b42318; }
-      .rd-toasts { position: absolute; left: 14px; right: 14px; bottom: 44px; display: flex; flex-direction: column-reverse; gap: 6px; pointer-events: none; z-index: 6; }
+      .rd-toasts { position: fixed; right: 18px; bottom: 18px; width: min(340px, calc(100vw - 24px)); display: flex; flex-direction: column-reverse; gap: 6px; pointer-events: none; z-index: 10050; }
       .rd-toast { pointer-events: auto; display: flex; align-items: flex-start; gap: 8px; background: var(--dsw-alias-bg-layer-1, #fff); border: 1px solid var(--dsw-alias-border-l1, #e8e8ec); border-left: 3px solid #b42318; border-radius: 8px; padding: 7px 9px; box-shadow: 0 8px 22px rgba(16,24,40,.16); font-size: 11px; }
       .rd-toast.ok { border-left-color: #2ea043 }
       .rd-toast.info { border-left-color: #2f7ddd }
+      .rd-toast .tx { flex: 1; min-width: 0 }
       .rd-toast .tt { font-weight: 600; color: var(--dsw-alias-label-primary, #1f2329); }
       .rd-toast .th { margin-top: 2px; color: var(--dsw-alias-label-secondary, #8f959e); line-height: 1.5; }
       .rd-toast .x { margin-left: auto; flex: none; border: 0; background: none; color: var(--dsw-alias-label-tertiary, #a3a8b0); cursor: pointer; font-size: 11px; }
+      .rd-toast .undo { flex: none; align-self: center; border: 0; background: none; padding: 0 2px; color: #1d6fc4; cursor: pointer; font-size: 11px; font-weight: 600; }
+      .rd-toast .undo:hover { text-decoration: underline; }
+      [data-rd-theme="dark"] .rd-toast .undo { color: #7cc4ff; }
       .rd-console { position: relative; }
-      .rd-console .rd-toasts { left: auto; right: 18px; bottom: 18px; width: 320px; }
 .rd-download-toast { position: fixed; right: 18px; bottom: 18px; z-index: 9999; max-width: min(460px, calc(100vw - 36px)); padding: 10px 13px; border-radius: 9px; border: 1px solid var(--dsw-alias-border-l1, #e8e8ec); background: var(--dsw-alias-bg-layer-1, #fff); color: var(--dsw-alias-label-primary, #1f2329); box-shadow: 0 8px 28px rgba(0,0,0,.18); font-size: 12px; line-height: 1.5; word-break: break-all; opacity: 0; transform: translateY(6px); transition: opacity .16s ease, transform .16s ease; pointer-events: none; }
 .rd-download-toast.show { opacity: 1; transform: translateY(0); }
 .rd-download-toast.error { border-color: #dc2626; color: #b91c1c; }
@@ -2114,7 +2368,12 @@ window.__ModuleLoader__.load({
         ),
         h(Panel),
         h(Dialogs),
+        h(ToastStack),
       )
+    }
+
+    function WorkspaceHiddenMenuIcon() {
+      return h(Icon, { name: 'eyeoff', size: 16 })
     }
 
     function ToastStack() {
@@ -2126,6 +2385,10 @@ window.__ModuleLoader__.load({
             h('div', { className: 'tt' }, toast.title),
             toast.hint ? h('div', { className: 'th' }, toast.hint) : null,
           ),
+          toast.action ? h('button', {
+            className: 'undo',
+            onClick: () => runToastAction(toast.id),
+          }, toast.action.label) : null,
           h('button', { className: 'x', title: '关闭', onClick: () => dismissToast(toast.id) }, '✕'),
         )),
       )
@@ -2179,6 +2442,7 @@ window.__ModuleLoader__.load({
 
       const connections = (state && state.connections) || []
       const workspaces = (state && state.workspaces) || []
+      const visibleWorkspaces = workspaces.filter((row) => !isHiddenWorkspaceRow(row))
       const connected = connections.filter((row) => row.status === 'connected')
       const pinnedHosts = quickPins.map((id) => connections.find((row) => row.id === id)).filter(Boolean)
       const hasPins = pinnedHosts.length > 0
@@ -2186,7 +2450,7 @@ window.__ModuleLoader__.load({
       const fillers = connections.filter((row) => !pinnedSet.has(row.id)).slice(0, Math.max(0, 3 - pinnedHosts.length))
       const shownHosts = hasPins ? pinnedHosts.concat(fillers).slice(0, 3) : connections.slice(0, 5)
       const first = connected[0] || connections[0]
-      const shownWorkspaces = workspaces.filter((row) => !selectedHost || row.connectionId === selectedHost)
+      const shownWorkspaces = visibleWorkspaces.filter((row) => !selectedHost || row.connectionId === selectedHost)
 
       const toggle = (row) => {
         void (async () => {
@@ -2222,7 +2486,7 @@ window.__ModuleLoader__.load({
           h('div', null,
             h('div', { className: 't' }, PRODUCT_NAME),
             h('div', { className: 's' }, ready
-              ? connected.length + ' 台已连接 · ' + workspaces.length + ' 个工作区'
+              ? connected.length + ' 台已连接 · ' + visibleWorkspaces.length + ' 个工作区'
               : '正在加载 host…'),
           ),
           h('div', { className: 'r' },
@@ -2296,7 +2560,6 @@ window.__ModuleLoader__.load({
               h(Icon, { name: 'server', size: 14 }), '控制台'),
           ),
         ),
-        h(ToastStack),
         h('div', { className: 'rd-foot' },
           h(Dot, { state: first ? first.status : 'disconnected' }),
           h('span', null, first ? first.name : '未配置'),
@@ -3020,6 +3283,7 @@ window.__ModuleLoader__.load({
       const out = []
       for (const row of remoteWorkspaces()) {
         if (row.connectionId !== hostId) continue
+        if (isHiddenWorkspaceRow(row)) continue
         const item = workspaceItemForRow(row)
         for (const summary of workspaceSessionStats(item, sessions, archived).active) {
           out.push({ summary, remote: row })
@@ -3035,6 +3299,7 @@ window.__ModuleLoader__.load({
       const out = []
       for (const row of remoteWorkspaces()) {
         if (row.connectionId !== hostId) continue
+        if (isHiddenWorkspaceRow(row)) continue
         const item = workspaceItemForRow(row)
         for (const summary of workspaceSessionStats(item, sessions, archived).archived) {
           out.push({ summary, remote: row })
@@ -4594,6 +4859,7 @@ window.__ModuleLoader__.load({
       const view = useStore((s) => s.consoleView || 'console')
       const selectedId = useStore((s) => s.consoleHost)
       const busy = useStore((s) => s.busy)
+      const visibilityBusy = useStore((s) => s.visibilityBusy || '')
       const tab = useStore((s) => s.consoleTab || 'overview')
       const memoryEnabled = useStore((s) => Boolean(s.state && s.state.memory && s.state.memory.enabled === true))
       const activeTab = tab === 'memory' && !memoryEnabled ? 'overview' : tab
@@ -4660,12 +4926,15 @@ window.__ModuleLoader__.load({
       }
 
       const hostWorkspacesAll = workspaces.filter((row) => row.connectionId === host.id && (!filter || (row.folder + ' ' + (row.title || '') + ' ' + row.path).toLowerCase().includes(filter)))
-      const hostWorkspaces = hostWorkspacesAll.filter((row) => isRegisteredRow(row))
+      const hostRegisteredWorkspaces = hostWorkspacesAll.filter((row) => isRegisteredRow(row))
+      const hostWorkspaces = hostRegisteredWorkspaces.filter((row) => !isHiddenWorkspaceRow(row))
+      const hostHiddenWorkspaces = hostRegisteredWorkspaces.filter((row) => isHiddenWorkspaceRow(row))
       const orphanWorkspaces = hostWorkspacesAll.filter((row) => !isRegisteredRow(row))
       const hostSessions = sessionsForHost(host.id).filter((row) => !filter || (row.summary.title || row.summary.displayTitle || '').toLowerCase().includes(filter))
       const hostArchived = archivedSessionsForHost(host.id).filter((row) => !filter || (row.summary.title || row.summary.displayTitle || '').toLowerCase().includes(filter))
       const color = colorOf(host.color)
       const hostIssue = host.error ? friendlyError(host.error) : null
+      const cardBusy = busy !== '' || visibilityBusy !== ''
 
       const act = (action) => {
         void (async () => {
@@ -4749,14 +5018,21 @@ window.__ModuleLoader__.load({
             h('span', { className: 'rd-wsacts', onClick: (event) => event.stopPropagation() },
               orphan ? null : h('button', {
                 className: 'rd-ibtn',
+                title: '隐藏工作区（不删除文件与会话）',
+                'aria-label': '隐藏工作区：' + title,
+                disabled: cardBusy,
+                onClick: () => void setWorkspaceHidden(row, true),
+              }, h(Icon, { name: 'eyeoff', size: 13 })),
+              orphan ? null : h('button', {
+                className: 'rd-ibtn',
                 title: '重命名工作区',
-                disabled: busy !== '',
+                disabled: cardBusy,
                 onClick: () => openRenameDialog(row),
               }, h(Icon, { name: 'edit', size: 12 })),
               h('button', {
                 className: 'rd-ibtn',
                 title: orphan ? '清理本地占位目录' : '移除工作区',
-                disabled: busy !== '',
+                disabled: cardBusy,
                 onClick: () => setPendingRemove(row.stub),
               }, h(Icon, { name: 'trash', size: 12 })),
             ),
@@ -4771,10 +5047,36 @@ window.__ModuleLoader__.load({
             h('span', null, orphan ? '已从侧栏删除' : (ago(item && item.updatedAt) || '未使用')),
             confirming
               ? h('span', { className: 'rd-confirm' },
-                  h('button', { className: 'rd-mini danger', disabled: busy !== '', onClick: (event) => { event.stopPropagation(); removeWorkspaceRow(row) } }, '确认移除'),
-                  h('button', { className: 'rd-mini', disabled: busy !== '', onClick: (event) => { event.stopPropagation(); setPendingRemove('') } }, '取消'))
+                  h('button', { className: 'rd-mini danger', disabled: cardBusy, onClick: (event) => { event.stopPropagation(); removeWorkspaceRow(row) } }, '确认移除'),
+                  h('button', { className: 'rd-mini', disabled: cardBusy, onClick: (event) => { event.stopPropagation(); setPendingRemove('') } }, '取消'))
               : h('span', { className: 'go2' }, '打开 ›'),
           ),
+        )
+      }
+
+      const renderHiddenWorkspace = (row) => {
+        const item = workspaceItemForRow(row)
+        const stats = workspaceStatsFor(row)
+        const title = row.title || (item && item.title) || row.folder
+        return h('div', {
+          key: 'hidden:' + row.workspaceId,
+          className: 'rd-hiddenrow',
+        },
+          h('span', { className: 'hicon' }, h(Icon, { name: 'folder', size: 14, style: { color: colorOf(row.color) } })),
+          h('div', { className: 'hmain' },
+            h('div', { className: 'hname' }, title),
+            h('div', { className: 'hpath', title: row.path }, row.path),
+            h('div', { className: 'hmeta' },
+              '保留 ' + stats.activeCount + ' 个活跃会话'
+              + (stats.archivedCount > 0 ? ' · ' + stats.archivedCount + ' 个已归档' : '')
+              + ' · 文件与会话保留'),
+          ),
+          h('button', {
+            className: 'rd-btn sm',
+            disabled: cardBusy,
+            title: '恢复显示在 DSH 侧栏中的原位置',
+            onClick: () => void setWorkspaceHidden(row, false),
+          }, h(Icon, { name: 'eye', size: 13 }), '恢复显示'),
         )
       }
 
@@ -4816,7 +5118,7 @@ window.__ModuleLoader__.load({
         h('div', { className: 'rd-ctop' },
           h('button', { className: 'rd-btn ghost', onClick: returnToConversation, title: '返回对话' }, h(Icon, { name: 'arrowleft', size: 13 }), '返回对话'),
           h('span', { className: 't' }, PRODUCT_NAME),
-          h('span', { className: 's' }, connected.length + ' 台在线 · ' + workspaces.filter((row) => isRegisteredRow(row)).length + ' 个工作区'),
+          h('span', { className: 's' }, connected.length + ' 台在线 · ' + workspaces.filter((row) => isRegisteredRow(row) && !isHiddenWorkspaceRow(row)).length + ' 个工作区'),
           h('div', { className: 'r' },
             h('label', { className: 'rd-csearch' },
               h(Icon, { name: 'search', size: 13 }),
@@ -4910,7 +5212,9 @@ window.__ModuleLoader__.load({
 
             h(React.Fragment, null,
               hostWorkspaces.length === 0
-                ? h('div', { className: 'rd-empty' }, '这台机器还没有已注册的工作区。', h('div', null,
+                ? h('div', { className: 'rd-empty' }, hostHiddenWorkspaces.length > 0
+                  ? '这台机器的已注册工作区都已隐藏。可在下方恢复显示。'
+                  : '这台机器还没有已注册的工作区。', h('div', null,
                   h('button', { className: 'rd-btn primary', onClick: () => startBrowserFromConsole(host) }, h(Icon, { name: 'plus', size: 13 }), '在远程目录中新建')))
                 : h('div', { className: 'rd-cards' },
                   hostWorkspaces.map((row) => renderWorkspaceCard(row, false)),
@@ -4922,6 +5226,14 @@ window.__ModuleLoader__.load({
                 h('div', { className: 'rd-hint' }, '这些占位目录已从 DSH 侧栏删除；清理只删本地 .dsh-remote.json 目录，不影响远端。'),
                 h('div', { className: 'rd-cards' }, orphanWorkspaces.map((row) => renderWorkspaceCard(row, true))),
               ),
+              hostHiddenWorkspaces.length === 0 ? null : h('div', { className: 'rd-hidden' },
+                h('div', { className: 'rd-csect' },
+                  h('span', { className: 'st2' }, '已隐藏工作区'),
+                  h('span', { className: 'ct2' }, hostHiddenWorkspaces.length + ' 个'),
+                  h('span', { className: 'rd-hiddenhint', style: { marginLeft: 'auto' } }, '仅隐藏入口 · 不删除文件与会话'),
+                ),
+                h('div', { className: 'rd-hiddenlist' }, hostHiddenWorkspaces.map(renderHiddenWorkspace)),
+              ),
             ),
 
             h('div', { className: 'rd-csect' },
@@ -4929,7 +5241,9 @@ window.__ModuleLoader__.load({
               h('span', { className: 'ct2' }, hostSessions.length + ' 个活跃' + (hostArchived.length > 0 ? ' · ' + hostArchived.length + ' 个已归档' : '') + ' · 按更新时间'),
             ),
             hostSessions.length === 0
-              ? h('div', { className: 'rd-hint' }, '这台机器上还没有活跃的工作区会话。')
+              ? h('div', { className: 'rd-hint' }, hostHiddenWorkspaces.length > 0
+                ? '当前没有可见的活跃会话；已隐藏工作区的会话仍然保留。'
+                : '这台机器上还没有活跃的工作区会话。')
               : h('div', null,
                 hostSessions.slice(0, 6).map((row) => h('div', { key: row.summary.id, className: 'rd-sess', onClick: () => openSessionRow(row.summary) },
                   h('span', { className: 'rd-badge', style: { background: colorOf(row.remote.color), width: 18, height: 18 } }, h(Icon, { name: 'term', size: 10 })),
@@ -4961,12 +5275,85 @@ window.__ModuleLoader__.load({
             ),
           ),
         ),
-        h(ToastStack),
       )
     }
 
     function startBrowserFromConsole(host) {
       void openWorkspaceDialog(host.id)
+    }
+
+    function workspaceMenuRow(target) {
+      if (!target || !isValidWorkspaceId(target.workspaceId)) return null
+      const item = (store.workspaces.items || []).find((candidate) => candidate && candidate.workspaceId === target.workspaceId)
+      if (item === undefined) return null
+      return remoteWorkspaces().find((row) =>
+        row && row.workspaceId === target.workspaceId && row.registered !== false) || null
+    }
+
+    function workspaceVisibilityMenuActions(target) {
+      const row = workspaceMenuRow(target)
+      if (row === null) return []
+      if (hiddenWorkspaceIds().includes(row.workspaceId)) return []
+      return [{
+        id: 'hide',
+        label: '隐藏工作区',
+        icon: { key: WORKSPACE_MENU_ICON_KEY },
+        run: () => setWorkspaceHidden(row, true),
+      }]
+    }
+
+    async function setWorkspaceHidden(row, hide) {
+      if (visibilityInFlight) return false
+      if (!row || !isValidWorkspaceId(row.workspaceId)) return false
+      const item = workspaceItemForRow(row)
+      const remote = remoteWorkspaces().find((candidate) => candidate && candidate.workspaceId === row.workspaceId)
+      if (item === undefined || remote === undefined || !isRegisteredRow(row)) return false
+      const workspaceId = row.workspaceId
+      const previous = hiddenWorkspaceIds()
+      const currentlyHidden = previous.includes(workspaceId)
+      if (hide === currentlyHidden) return true
+      if (hide && previous.length >= MAX_HIDDEN_WORKSPACES) {
+        pushToast(Object.assign(new Error('Too many hidden workspaces'), { code: 'REMOTE_DECK_HIDDEN_LIMIT' }))
+        return false
+      }
+      const title = String(row.title || item.title || row.folder || row.path || workspaceId)
+      const next = hide ? previous.concat(workspaceId) : previous.filter((id) => id !== workspaceId)
+      visibilityInFlight = true
+      visibilityRevision += 1
+      store.visibilityBusy = workspaceId
+      applyHiddenWorkspaceIds(next)
+      syncWorkspaceVisibilityStyles()
+      emit()
+      try {
+        const result = await call('/workspaces', {
+          method: 'PATCH',
+          body: { workspaceId, hidden: hide },
+        })
+        applyHiddenWorkspaceIds(Array.isArray(result.hiddenWorkspaceIds)
+          ? normalizeHiddenWorkspaceIds(result.hiddenWorkspaceIds)
+          : next)
+        syncWorkspaceVisibilityStyles()
+        emit()
+        if (hide) {
+          pushInfo('已隐藏「' + title + '」', {
+            hint: '文件与会话已保留',
+            action: { label: '撤销', run: () => setWorkspaceHidden(row, false) },
+          })
+        } else {
+          pushInfo('已恢复显示「' + title + '」', { hint: '侧栏原位置重新显示' })
+        }
+        return true
+      } catch (failure) {
+        applyHiddenWorkspaceIds(previous)
+        syncWorkspaceVisibilityStyles()
+        emit()
+        pushToast(failure)
+        return false
+      } finally {
+        visibilityInFlight = false
+        store.visibilityBusy = ''
+        emit()
+      }
     }
 
     // ---------------------------------------------------------------- shared actions
@@ -5248,6 +5635,7 @@ window.__ModuleLoader__.load({
 
     function apply(ctx) {
       ctxRef = ctx
+      visibilityLayerEnabled = true
       ensureStyle()
       try {
         const debugInfo = globalThis.__DSH_REMOTE_DECK__
@@ -5266,6 +5654,12 @@ window.__ModuleLoader__.load({
               return workspaceStatusCss
             },
             sync: syncWorkspaceStatusStyles,
+          }
+          window.__RD_WS_VISIBILITY__ = {
+            get css() {
+              return workspaceVisibilityCss
+            },
+            sync: syncWorkspaceVisibilityStyles,
           }
         }
       } catch {
@@ -5337,6 +5731,29 @@ window.__ModuleLoader__.load({
       const stop = start()
       ctx.effect(() => () => stop(), 'remote-deck: client store')
 
+      // Official workspace menu contribution (DSH 0.4+). This is optional: if
+      // the service is absent (older DSH), hiding remains available in Console.
+      try {
+        if (typeof ctx.inject === 'function') {
+          ctx.inject(['contextMenus'], (scope) => {
+            const menus = scope.get('contextMenus')
+            if (!menus || typeof menus.register !== 'function') return
+            try {
+              scope.effect(() => menus.register({
+                id: 'remote-deck.workspace.hide',
+                target: 'workspace',
+                order: 200,
+                resolve: (target) => workspaceVisibilityMenuActions(target),
+              }), 'remote-deck: workspace visibility menu')
+            } catch (error) {
+              if (boot()?.debug === true) console.warn('[remote-deck] workspace visibility menu:', error)
+            }
+          })
+        }
+      } catch (error) {
+        if (boot()?.debug === true) console.warn('[remote-deck] workspace visibility menu:', error)
+      }
+
       const offs = []
       offs.push(ctx.slots.inject('sidebar.footer.action', () =>
         ctx.slots.register({ name: 'sidebar.footer.action', id: 'remote-deck', order: 20 }, Chip),
@@ -5365,6 +5782,13 @@ window.__ModuleLoader__.load({
       offs.push(ctx.slots.inject('main', () =>
         ctx.slots.register({ name: 'main', key: 'remote-deck' }, Console),
       ))
+      try {
+        offs.push(ctx.slots.inject('contextMenu.icon', () =>
+          ctx.slots.register({ name: 'contextMenu.icon', key: WORKSPACE_MENU_ICON_KEY }, WorkspaceHiddenMenuIcon),
+        ))
+      } catch {
+        /* the native context menu is optional on older DSH versions */
+      }
       ctx.effect(() => () => {
         for (const off of offs) off()
       }, 'remote-deck: slots')
@@ -5374,6 +5798,9 @@ window.__ModuleLoader__.load({
         if (node) node.remove()
         const statusNode = document.querySelector('style[' + WORKSPACE_STATUS_STYLE_ATTR + ']')
         if (statusNode) statusNode.remove()
+        visibilityLayerEnabled = false
+        const visibilityNode = document.querySelector('style[' + WORKSPACE_VISIBILITY_STYLE_ATTR + ']')
+        if (visibilityNode) visibilityNode.remove()
         const transferPanel = document.getElementById('rd-transfer-panel')
         if (transferPanel) transferPanel.remove()
         const downloadToast = document.getElementById('rd-download-toast')
@@ -5383,12 +5810,23 @@ window.__ModuleLoader__.load({
         downloadBlurHandler = null
         downloadFocusHandler = null
         workspaceStatusCss = ''
+        workspaceVisibilityCss = ''
       }, 'remote-deck: styles')
     }
 
     try {
       if (globalThis.__RD_TEST_HOOKS__ === true) {
-        globalThis.__RD_TEST__ = { workbenchSessionVisible, workspaceSessionRows, workspaceSessionStats, friendlyError }
+        globalThis.__RD_TEST__ = {
+          workbenchSessionVisible,
+          workspaceSessionRows,
+          workspaceSessionStats,
+          friendlyError,
+          isValidWorkspaceId,
+          normalizeHiddenWorkspaceIds,
+          workspaceVisibilityTargets,
+          workspaceVisibilityRules,
+          cssAttributeValue,
+        }
       }
     } catch {
       /* test hooks are optional */

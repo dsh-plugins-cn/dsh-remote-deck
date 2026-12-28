@@ -1,0 +1,2074 @@
+{
+  "checks": [
+    {
+      "name": "default hidden set is empty",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "empty hidden set produces no visibility CSS",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "all workspaces are visible initially",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "beta group shows its session rows initially",
+      "ok": true,
+      "detail": [
+        "session-5368f166-043f-4abe-9562-b5555e4c181d"
+      ]
+    },
+    {
+      "name": "expanding alpha reveals all its active direct session rows",
+      "ok": true,
+      "detail": {
+        "visible": [
+          "session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+          "session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+          "session-5283e86c-76de-4319-a2cc-98c19965f4e8"
+        ],
+        "owned": [
+          "session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+          "session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+          "session-5283e86c-76de-4319-a2cc-98c19965f4e8"
+        ]
+      }
+    },
+    {
+      "name": "native menu has edit/open/hide/archive/delete",
+      "ok": true,
+      "detail": "编辑工作区…\n在文件夹显示\n隐藏工作区\n归档所有会话\n删除工作区"
+    },
+    {
+      "name": "native menu hide updates host state",
+      "ok": true,
+      "detail": [
+        "5b3462c6-6163-4f3a-9fdd-a16b3228ec04"
+      ]
+    },
+    {
+      "name": "alpha header and all its visible session rows disappear",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "beta and local workspaces stay visible with beta sessions",
+      "ok": true,
+      "detail": {
+        "before": [
+          "session-5368f166-043f-4abe-9562-b5555e4c181d"
+        ],
+        "after": [
+          "session-5368f166-043f-4abe-9562-b5555e4c181d"
+        ]
+      }
+    },
+    {
+      "name": "hide toast explains retention and offers undo",
+      "ok": true,
+      "detail": [
+        {
+          "text": "已隐藏「alpha-remote」 文件与会话已保留 撤销 ✕",
+          "undo": "撤销"
+        }
+      ]
+    },
+    {
+      "name": "host file contains exactly alpha",
+      "ok": true,
+      "detail": {
+        "version": 1,
+        "hiddenWorkspaceIds": [
+          "5b3462c6-6163-4f3a-9fdd-a16b3228ec04"
+        ]
+      }
+    },
+    {
+      "name": "DSH workspace registry is untouched by hiding",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "visibility CSS targets only alpha and its session ids",
+      "ok": true,
+      "detail": [
+        {
+          "workspaceId": "5b3462c6-6163-4f3a-9fdd-a16b3228ec04",
+          "sessionIds": [
+            "session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+            "session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+            "session-5283e86c-76de-4319-a2cc-98c19965f4e8"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "undo restores visibility in original sidebar order",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "undo clears host hidden state",
+      "ok": true,
+      "detail": {
+        "version": 1,
+        "hiddenWorkspaceIds": []
+      }
+    },
+    {
+      "name": "restore toast confirms alpha",
+      "ok": true,
+      "detail": [
+        {
+          "text": "已恢复显示「alpha-remote」 侧栏原位置重新显示 ✕",
+          "undo": null
+        }
+      ]
+    },
+    {
+      "name": "quick panel counts only visible workspaces",
+      "ok": true,
+      "detail": "0 台已连接 · 1 个工作区"
+    },
+    {
+      "name": "console shows only beta card while alpha is hidden",
+      "ok": true,
+      "detail": [
+        {
+          "text": "beta-remote /srv/demo 1 个活跃会话 · 12 分钟前 打开 ›",
+          "hideTitle": "隐藏工作区（不删除文件与会话）",
+          "buttons": [
+            "隐藏工作区（不删除文件与会话）",
+            "重命名工作区",
+            "移除工作区"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "console topbar and stats count only visible work/session",
+      "ok": true,
+      "detail": [
+        "返回对话\n远程工作台\n0 台在线 · 1 个工作区\n设置\n添加机器",
+        [
+          "工作区 1",
+          "会话 1",
+          "端口转发 0运行中",
+          "往返延迟 —ms"
+        ]
+      ]
+    },
+    {
+      "name": "console hidden section lists alpha with retained count and restore",
+      "ok": true,
+      "detail": [
+        {
+          "text": "alpha-remote /srv/demo 保留 3 个活跃会话 · 文件与会话保留 恢复显示",
+          "buttons": [
+            "恢复显示"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "console recent sessions exclude hidden workspace",
+      "ok": true,
+      "detail": [
+        "# Mock 验收回复 demo 10 小时前"
+      ]
+    },
+    {
+      "name": "card shows hide button on visible beta card",
+      "ok": true,
+      "detail": "隐藏工作区（不删除文件与会话）"
+    },
+    {
+      "name": "failed hide rolls back optimistic state and restores beta card",
+      "ok": true,
+      "detail": {
+        "hidden": [
+          "5b3462c6-6163-4f3a-9fdd-a16b3228ec04"
+        ],
+        "cards": [
+          {
+            "text": "beta-remote /srv/demo 1 个活跃会话 · 12 分钟前 打开 ›",
+            "hideTitle": "隐藏工作区（不删除文件与会话）",
+            "buttons": [
+              "隐藏工作区（不删除文件与会话）",
+              "重命名工作区",
+              "移除工作区"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "failed hide shows error toast",
+      "ok": true,
+      "detail": [
+        {
+          "text": "操作失败 请重试；如果持续失败，展开详情查看原因。 ✕",
+          "undo": null
+        },
+        {
+          "text": "已隐藏「alpha-remote」 文件与会话已保留 撤销 ✕",
+          "undo": "撤销"
+        }
+      ]
+    },
+    {
+      "name": "failed hide leaves host file unchanged",
+      "ok": true,
+      "detail": {
+        "version": 1,
+        "hiddenWorkspaceIds": [
+          "5b3462c6-6163-4f3a-9fdd-a16b3228ec04"
+        ]
+      }
+    },
+    {
+      "name": "console card hide hides beta sidebar row and sessions",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "console shows zero visible cards/stats when all registered remote workspaces hidden",
+      "ok": true,
+      "detail": [
+        "返回对话\n远程工作台\n0 台在线 · 0 个工作区\n设置\n添加机器",
+        [
+          "工作区 0",
+          "会话 0",
+          "端口转发 0运行中",
+          "往返延迟 —ms"
+        ],
+        []
+      ]
+    },
+    {
+      "name": "console hidden section lists both alpha and beta",
+      "ok": true,
+      "detail": [
+        {
+          "text": "alpha-remote /srv/demo 保留 3 个活跃会话 · 文件与会话保留 恢复显示",
+          "buttons": [
+            "恢复显示"
+          ]
+        },
+        {
+          "text": "beta-remote /srv/demo 保留 1 个活跃会话 · 文件与会话保留 恢复显示",
+          "buttons": [
+            "恢复显示"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "empty visible state message points to hidden section",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "hidden CSS targets exactly alpha and beta",
+      "ok": true,
+      "detail": [
+        {
+          "workspaceId": "aff244a4-e0da-4932-b85b-1622b73e8168",
+          "sessionIds": [
+            "session-1b5a868a-31f6-4ad5-b935-afa75b8b63dd",
+            "session-5368f166-043f-4abe-9562-b5555e4c181d"
+          ]
+        },
+        {
+          "workspaceId": "5b3462c6-6163-4f3a-9fdd-a16b3228ec04",
+          "sessionIds": [
+            "session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+            "session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+            "session-5283e86c-76de-4319-a2cc-98c19965f4e8"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "host file stores both ids",
+      "ok": true,
+      "detail": {
+        "version": 1,
+        "hiddenWorkspaceIds": [
+          "5b3462c6-6163-4f3a-9fdd-a16b3228ec04",
+          "aff244a4-e0da-4932-b85b-1622b73e8168"
+        ]
+      }
+    },
+    {
+      "name": "row-key drift fails open: all workspace rows visible while CSS is present",
+      "ok": true,
+      "detail": {
+        "shown": 4,
+        "cssStillPresent": true
+      }
+    },
+    {
+      "name": "restoring alpha puts it back in its original sidebar position",
+      "ok": true,
+      "detail": {
+        "initial": [
+          "workspace:aff244a4-e0da-4932-b85b-1622b73e8168",
+          "workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04",
+          "workspace:907fa0c9-97ab-4598-a6fc-b238e870bfd8",
+          "workspace:c1111111-1111-4111-8111-111111111111"
+        ],
+        "visible": [
+          "workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04",
+          "workspace:907fa0c9-97ab-4598-a6fc-b238e870bfd8",
+          "workspace:c1111111-1111-4111-8111-111111111111"
+        ]
+      }
+    },
+    {
+      "name": "console after restoring alpha shows one visible card and one hidden beta",
+      "ok": true,
+      "detail": {
+        "cards": [
+          {
+            "text": "alpha-remote /srv/demo 3 个活跃会话 · 12 分钟前 打开 ›",
+            "hideTitle": "隐藏工作区（不删除文件与会话）",
+            "buttons": [
+              "隐藏工作区（不删除文件与会话）",
+              "重命名工作区",
+              "移除工作区"
+            ]
+          }
+        ],
+        "hidden": [
+          {
+            "text": "beta-remote /srv/demo 保留 1 个活跃会话 · 文件与会话保留 恢复显示",
+            "buttons": [
+              "恢复显示"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "restore toast confirms alpha",
+      "ok": true,
+      "detail": [
+        {
+          "text": "已恢复显示「alpha-remote」 侧栏原位置重新显示 ✕",
+          "undo": null
+        },
+        {
+          "text": "已隐藏「beta-remote」 文件与会话已保留 撤销 ✕",
+          "undo": "撤销"
+        }
+      ]
+    },
+    {
+      "name": "restoring beta returns all workspaces and sessions",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "console restored to two visible workspaces and active sessions",
+      "ok": true,
+      "detail": [
+        "返回对话\n远程工作台\n0 台在线 · 2 个工作区\n设置\n添加机器",
+        [
+          "工作区 2",
+          "会话 4",
+          "端口转发 0运行中",
+          "往返延迟 —ms"
+        ]
+      ]
+    },
+    {
+      "name": "all hidden rows and CSS cleared",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "page reload keeps both hidden ids in sync",
+      "ok": true,
+      "detail": [
+        "5b3462c6-6163-4f3a-9fdd-a16b3228ec04",
+        "aff244a4-e0da-4932-b85b-1622b73e8168"
+      ]
+    },
+    {
+      "name": "page reload restores CSS hiding and keeps local workspace visible",
+      "ok": true,
+      "detail": [
+        {
+          "workspaceId": "aff244a4-e0da-4932-b85b-1622b73e8168",
+          "sessionIds": [
+            "session-1b5a868a-31f6-4ad5-b935-afa75b8b63dd",
+            "session-5368f166-043f-4abe-9562-b5555e4c181d"
+          ]
+        },
+        {
+          "workspaceId": "5b3462c6-6163-4f3a-9fdd-a16b3228ec04",
+          "sessionIds": [
+            "session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+            "session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+            "session-5283e86c-76de-4319-a2cc-98c19965f4e8"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reloaded console still shows both hidden workspaces",
+      "ok": true,
+      "detail": {
+        "cards": 0,
+        "hidden": 2,
+        "top": "返回对话\n远程工作台\n0 台在线 · 0 个工作区\n设置\n添加机器"
+      }
+    },
+    {
+      "name": "no page errors during acceptance",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "no Remote Deck console errors or warnings",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "screenshots": [
+    "01-native-hide-toast.png",
+    "02-undo-restored.png",
+    "03-console-alpha-hidden.png",
+    "04-failure-rollback.png",
+    "05-console-both-hidden.png",
+    "06-console-restored-alpha.png",
+    "07-console-restored-all.png",
+    "08-reloaded-persisted.png"
+  ],
+  "consoleLogs": [
+    {
+      "type": "warning",
+      "text": "[connection] generation is still not ready after 3000ms"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    }
+  ],
+  "initial": {
+    "ready": true,
+    "error": "",
+    "itemsCount": 4,
+    "alphaOwnSessionIds": [
+      "session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+      "session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+      "session-5283e86c-76de-4319-a2cc-98c19965f4e8"
+    ],
+    "betaOwnSessionIds": [
+      "session-1b5a868a-31f6-4ad5-b935-afa75b8b63dd",
+      "session-5368f166-043f-4abe-9562-b5555e4c181d"
+    ],
+    "visibleSessionIds": [
+      "session-5368f166-043f-4abe-9562-b5555e4c181d",
+      "session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+      "session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+      "session-5283e86c-76de-4319-a2cc-98c19965f4e8",
+      "session-87341b76-0be8-47a7-84de-a77243c59f31"
+    ],
+    "alphaVisibleSessionIds": [
+      "session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+      "session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+      "session-5283e86c-76de-4319-a2cc-98c19965f4e8"
+    ],
+    "betaVisibleSessionIds": [
+      "session-5368f166-043f-4abe-9562-b5555e4c181d"
+    ],
+    "hidden": [],
+    "stateHidden": [],
+    "targets": [],
+    "visibilityCss": "",
+    "rows": [
+      {
+        "key": "workspace:aff244a4-e0da-4932-b85b-1622b73e8168",
+        "text": "beta-remote",
+        "display": "flex",
+        "rect": [
+          8,
+          268,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "session:session-5368f166-043f-4abe-9562-b5555e4c181d",
+        "text": "# Mock 验收回复 10小时",
+        "display": "flex",
+        "rect": [
+          8,
+          302,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04",
+        "text": "alpha-remote",
+        "display": "flex",
+        "rect": [
+          8,
+          338,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "session:session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+        "text": "# Mock 验收回复 10小时",
+        "display": "flex",
+        "rect": [
+          8,
+          372,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "session:session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+        "text": "# Mock 验收回复 10小时",
+        "display": "flex",
+        "rect": [
+          8,
+          406,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "session:session-5283e86c-76de-4319-a2cc-98c19965f4e8",
+        "text": "# Mock 验收回复 10小时",
+        "display": "flex",
+        "rect": [
+          8,
+          440,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "workspace:907fa0c9-97ab-4598-a6fc-b238e870bfd8",
+        "text": "sample-workspace",
+        "display": "flex",
+        "rect": [
+          8,
+          476,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "workspace:c1111111-1111-4111-8111-111111111111",
+        "text": "nested-visible",
+        "display": "flex",
+        "rect": [
+          8,
+          512,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "session:session-87341b76-0be8-47a7-84de-a77243c59f31",
+        "text": "新会话",
+        "display": "flex",
+        "rect": [
+          8,
+          546,
+          264,
+          32
+        ],
+        "visible": true
+      }
+    ],
+    "consoleOpen": false,
+    "top": "",
+    "stats": [],
+    "sections": [],
+    "cards": [],
+    "hiddenCards": [],
+    "recentSessions": [],
+    "quickHeader": "",
+    "toasts": []
+  },
+  "menuText": "编辑工作区…\n在文件夹显示\n隐藏工作区\n归档所有会话\n删除工作区",
+  "afterMenuHide": {
+    "ready": true,
+    "error": "",
+    "itemsCount": 4,
+    "alphaOwnSessionIds": [
+      "session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+      "session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+      "session-5283e86c-76de-4319-a2cc-98c19965f4e8"
+    ],
+    "betaOwnSessionIds": [
+      "session-1b5a868a-31f6-4ad5-b935-afa75b8b63dd",
+      "session-5368f166-043f-4abe-9562-b5555e4c181d"
+    ],
+    "visibleSessionIds": [
+      "session-5368f166-043f-4abe-9562-b5555e4c181d",
+      "session-87341b76-0be8-47a7-84de-a77243c59f31"
+    ],
+    "alphaVisibleSessionIds": [],
+    "betaVisibleSessionIds": [
+      "session-5368f166-043f-4abe-9562-b5555e4c181d"
+    ],
+    "hidden": [
+      "5b3462c6-6163-4f3a-9fdd-a16b3228ec04"
+    ],
+    "stateHidden": [
+      "5b3462c6-6163-4f3a-9fdd-a16b3228ec04"
+    ],
+    "targets": [
+      {
+        "workspaceId": "5b3462c6-6163-4f3a-9fdd-a16b3228ec04",
+        "sessionIds": [
+          "session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+          "session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+          "session-5283e86c-76de-4319-a2cc-98c19965f4e8"
+        ]
+      }
+    ],
+    "visibilityCss": "[data-row-key=\"workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"],[data-row-key=\"overflow:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"],[data-row-key=\"session:session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e\"],[data-row-key=\"session:session-ab72cbcb-9961-46bf-bd33-beddda8656a0\"],[data-row-key=\"session:session-5283e86c-76de-4319-a2cc-98c19965f4e8\"]{display:none!important}\ndiv:has(> span > [data-row-key=\"workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"]):not(:has([data-row-key^=\"workspace:\"]:not([data-row-key=\"workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"]))){display:none!important}",
+    "rows": [
+      {
+        "key": "workspace:aff244a4-e0da-4932-b85b-1622b73e8168",
+        "text": "beta-remote",
+        "display": "flex",
+        "rect": [
+          8,
+          268,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "session:session-5368f166-043f-4abe-9562-b5555e4c181d",
+        "text": "# Mock 验收回复 10小时",
+        "display": "flex",
+        "rect": [
+          8,
+          302,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04",
+        "text": "alpha-remote",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      },
+      {
+        "key": "session:session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+        "text": "# Mock 验收回复10小时",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      },
+      {
+        "key": "session:session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+        "text": "# Mock 验收回复10小时",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      },
+      {
+        "key": "session:session-5283e86c-76de-4319-a2cc-98c19965f4e8",
+        "text": "# Mock 验收回复10小时",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      },
+      {
+        "key": "workspace:907fa0c9-97ab-4598-a6fc-b238e870bfd8",
+        "text": "sample-workspace",
+        "display": "flex",
+        "rect": [
+          8,
+          338,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "workspace:c1111111-1111-4111-8111-111111111111",
+        "text": "nested-visible",
+        "display": "flex",
+        "rect": [
+          8,
+          374,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "session:session-87341b76-0be8-47a7-84de-a77243c59f31",
+        "text": "新会话",
+        "display": "flex",
+        "rect": [
+          8,
+          408,
+          264,
+          32
+        ],
+        "visible": true
+      }
+    ],
+    "consoleOpen": false,
+    "top": "",
+    "stats": [],
+    "sections": [],
+    "cards": [],
+    "hiddenCards": [],
+    "recentSessions": [],
+    "quickHeader": "",
+    "toasts": [
+      {
+        "text": "已隐藏「alpha-remote」 文件与会话已保留 撤销 ✕",
+        "undo": "撤销"
+      }
+    ]
+  },
+  "afterUndo": {
+    "ready": true,
+    "error": "",
+    "itemsCount": 4,
+    "alphaOwnSessionIds": [
+      "session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+      "session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+      "session-5283e86c-76de-4319-a2cc-98c19965f4e8"
+    ],
+    "betaOwnSessionIds": [
+      "session-1b5a868a-31f6-4ad5-b935-afa75b8b63dd",
+      "session-5368f166-043f-4abe-9562-b5555e4c181d"
+    ],
+    "visibleSessionIds": [
+      "session-5368f166-043f-4abe-9562-b5555e4c181d",
+      "session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+      "session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+      "session-5283e86c-76de-4319-a2cc-98c19965f4e8",
+      "session-87341b76-0be8-47a7-84de-a77243c59f31"
+    ],
+    "alphaVisibleSessionIds": [
+      "session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+      "session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+      "session-5283e86c-76de-4319-a2cc-98c19965f4e8"
+    ],
+    "betaVisibleSessionIds": [
+      "session-5368f166-043f-4abe-9562-b5555e4c181d"
+    ],
+    "hidden": [],
+    "stateHidden": [],
+    "targets": [],
+    "visibilityCss": "",
+    "rows": [
+      {
+        "key": "workspace:aff244a4-e0da-4932-b85b-1622b73e8168",
+        "text": "beta-remote",
+        "display": "flex",
+        "rect": [
+          8,
+          268,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "session:session-5368f166-043f-4abe-9562-b5555e4c181d",
+        "text": "# Mock 验收回复 10小时",
+        "display": "flex",
+        "rect": [
+          8,
+          302,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04",
+        "text": "alpha-remote",
+        "display": "flex",
+        "rect": [
+          8,
+          338,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "session:session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+        "text": "# Mock 验收回复 10小时",
+        "display": "flex",
+        "rect": [
+          8,
+          372,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "session:session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+        "text": "# Mock 验收回复 10小时",
+        "display": "flex",
+        "rect": [
+          8,
+          406,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "session:session-5283e86c-76de-4319-a2cc-98c19965f4e8",
+        "text": "# Mock 验收回复 10小时",
+        "display": "flex",
+        "rect": [
+          8,
+          440,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "workspace:907fa0c9-97ab-4598-a6fc-b238e870bfd8",
+        "text": "sample-workspace",
+        "display": "flex",
+        "rect": [
+          8,
+          476,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "workspace:c1111111-1111-4111-8111-111111111111",
+        "text": "nested-visible",
+        "display": "flex",
+        "rect": [
+          8,
+          512,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "session:session-87341b76-0be8-47a7-84de-a77243c59f31",
+        "text": "新会话",
+        "display": "flex",
+        "rect": [
+          8,
+          546,
+          264,
+          32
+        ],
+        "visible": true
+      }
+    ],
+    "consoleOpen": false,
+    "top": "",
+    "stats": [],
+    "sections": [],
+    "cards": [],
+    "hiddenCards": [],
+    "recentSessions": [],
+    "quickHeader": "",
+    "toasts": [
+      {
+        "text": "已恢复显示「alpha-remote」 侧栏原位置重新显示 ✕",
+        "undo": null
+      }
+    ]
+  },
+  "consoleAlphaHidden": {
+    "ready": true,
+    "error": "",
+    "itemsCount": 4,
+    "alphaOwnSessionIds": [
+      "session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+      "session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+      "session-5283e86c-76de-4319-a2cc-98c19965f4e8"
+    ],
+    "betaOwnSessionIds": [
+      "session-1b5a868a-31f6-4ad5-b935-afa75b8b63dd",
+      "session-5368f166-043f-4abe-9562-b5555e4c181d"
+    ],
+    "visibleSessionIds": [
+      "session-5368f166-043f-4abe-9562-b5555e4c181d",
+      "session-87341b76-0be8-47a7-84de-a77243c59f31"
+    ],
+    "alphaVisibleSessionIds": [],
+    "betaVisibleSessionIds": [
+      "session-5368f166-043f-4abe-9562-b5555e4c181d"
+    ],
+    "hidden": [
+      "5b3462c6-6163-4f3a-9fdd-a16b3228ec04"
+    ],
+    "stateHidden": [
+      "5b3462c6-6163-4f3a-9fdd-a16b3228ec04"
+    ],
+    "targets": [
+      {
+        "workspaceId": "5b3462c6-6163-4f3a-9fdd-a16b3228ec04",
+        "sessionIds": [
+          "session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+          "session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+          "session-5283e86c-76de-4319-a2cc-98c19965f4e8"
+        ]
+      }
+    ],
+    "visibilityCss": "[data-row-key=\"workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"],[data-row-key=\"overflow:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"],[data-row-key=\"session:session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e\"],[data-row-key=\"session:session-ab72cbcb-9961-46bf-bd33-beddda8656a0\"],[data-row-key=\"session:session-5283e86c-76de-4319-a2cc-98c19965f4e8\"]{display:none!important}\ndiv:has(> span > [data-row-key=\"workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"]):not(:has([data-row-key^=\"workspace:\"]:not([data-row-key=\"workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"]))){display:none!important}",
+    "rows": [
+      {
+        "key": "workspace:aff244a4-e0da-4932-b85b-1622b73e8168",
+        "text": "beta-remote",
+        "display": "flex",
+        "rect": [
+          8,
+          268,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "session:session-5368f166-043f-4abe-9562-b5555e4c181d",
+        "text": "# Mock 验收回复 10小时",
+        "display": "flex",
+        "rect": [
+          8,
+          302,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04",
+        "text": "alpha-remote",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      },
+      {
+        "key": "session:session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+        "text": "# Mock 验收回复10小时",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      },
+      {
+        "key": "session:session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+        "text": "# Mock 验收回复10小时",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      },
+      {
+        "key": "session:session-5283e86c-76de-4319-a2cc-98c19965f4e8",
+        "text": "# Mock 验收回复10小时",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      },
+      {
+        "key": "workspace:907fa0c9-97ab-4598-a6fc-b238e870bfd8",
+        "text": "sample-workspace",
+        "display": "flex",
+        "rect": [
+          8,
+          338,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "workspace:c1111111-1111-4111-8111-111111111111",
+        "text": "nested-visible",
+        "display": "flex",
+        "rect": [
+          8,
+          374,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "session:session-87341b76-0be8-47a7-84de-a77243c59f31",
+        "text": "新会话",
+        "display": "flex",
+        "rect": [
+          8,
+          408,
+          264,
+          32
+        ],
+        "visible": true
+      }
+    ],
+    "consoleOpen": true,
+    "top": "返回对话\n远程工作台\n0 台在线 · 1 个工作区\n设置\n添加机器",
+    "stats": [
+      "工作区 1",
+      "会话 1",
+      "端口转发 0运行中",
+      "往返延迟 —ms"
+    ],
+    "sections": [
+      "工作区 1 个 刷新 新建工作区",
+      "已隐藏工作区 1 个 仅隐藏入口 · 不删除文件与会话",
+      "最近会话 1 个活跃 · 按更新时间"
+    ],
+    "cards": [
+      {
+        "text": "beta-remote /srv/demo 1 个活跃会话 · 12 分钟前 打开 ›",
+        "hideTitle": "隐藏工作区（不删除文件与会话）",
+        "buttons": [
+          "隐藏工作区（不删除文件与会话）",
+          "重命名工作区",
+          "移除工作区"
+        ]
+      }
+    ],
+    "hiddenCards": [
+      {
+        "text": "alpha-remote /srv/demo 保留 3 个活跃会话 · 文件与会话保留 恢复显示",
+        "buttons": [
+          "恢复显示"
+        ]
+      }
+    ],
+    "recentSessions": [
+      "# Mock 验收回复 demo 10 小时前"
+    ],
+    "quickHeader": "",
+    "toasts": [
+      {
+        "text": "已隐藏「alpha-remote」 文件与会话已保留 撤销 ✕",
+        "undo": "撤销"
+      }
+    ]
+  },
+  "afterFailedHide": {
+    "ready": true,
+    "error": "",
+    "itemsCount": 4,
+    "alphaOwnSessionIds": [
+      "session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+      "session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+      "session-5283e86c-76de-4319-a2cc-98c19965f4e8"
+    ],
+    "betaOwnSessionIds": [
+      "session-1b5a868a-31f6-4ad5-b935-afa75b8b63dd",
+      "session-5368f166-043f-4abe-9562-b5555e4c181d"
+    ],
+    "visibleSessionIds": [
+      "session-5368f166-043f-4abe-9562-b5555e4c181d",
+      "session-87341b76-0be8-47a7-84de-a77243c59f31"
+    ],
+    "alphaVisibleSessionIds": [],
+    "betaVisibleSessionIds": [
+      "session-5368f166-043f-4abe-9562-b5555e4c181d"
+    ],
+    "hidden": [
+      "5b3462c6-6163-4f3a-9fdd-a16b3228ec04"
+    ],
+    "stateHidden": [
+      "5b3462c6-6163-4f3a-9fdd-a16b3228ec04"
+    ],
+    "targets": [
+      {
+        "workspaceId": "5b3462c6-6163-4f3a-9fdd-a16b3228ec04",
+        "sessionIds": [
+          "session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+          "session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+          "session-5283e86c-76de-4319-a2cc-98c19965f4e8"
+        ]
+      }
+    ],
+    "visibilityCss": "[data-row-key=\"workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"],[data-row-key=\"overflow:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"],[data-row-key=\"session:session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e\"],[data-row-key=\"session:session-ab72cbcb-9961-46bf-bd33-beddda8656a0\"],[data-row-key=\"session:session-5283e86c-76de-4319-a2cc-98c19965f4e8\"]{display:none!important}\ndiv:has(> span > [data-row-key=\"workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"]):not(:has([data-row-key^=\"workspace:\"]:not([data-row-key=\"workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"]))){display:none!important}",
+    "rows": [
+      {
+        "key": "workspace:aff244a4-e0da-4932-b85b-1622b73e8168",
+        "text": "beta-remote",
+        "display": "flex",
+        "rect": [
+          8,
+          268,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "session:session-5368f166-043f-4abe-9562-b5555e4c181d",
+        "text": "# Mock 验收回复 10小时",
+        "display": "flex",
+        "rect": [
+          8,
+          302,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04",
+        "text": "alpha-remote",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      },
+      {
+        "key": "session:session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+        "text": "# Mock 验收回复10小时",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      },
+      {
+        "key": "session:session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+        "text": "# Mock 验收回复10小时",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      },
+      {
+        "key": "session:session-5283e86c-76de-4319-a2cc-98c19965f4e8",
+        "text": "# Mock 验收回复10小时",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      },
+      {
+        "key": "workspace:907fa0c9-97ab-4598-a6fc-b238e870bfd8",
+        "text": "sample-workspace",
+        "display": "flex",
+        "rect": [
+          8,
+          338,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "workspace:c1111111-1111-4111-8111-111111111111",
+        "text": "nested-visible",
+        "display": "flex",
+        "rect": [
+          8,
+          374,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "session:session-87341b76-0be8-47a7-84de-a77243c59f31",
+        "text": "新会话",
+        "display": "flex",
+        "rect": [
+          8,
+          408,
+          264,
+          32
+        ],
+        "visible": true
+      }
+    ],
+    "consoleOpen": true,
+    "top": "返回对话\n远程工作台\n0 台在线 · 1 个工作区\n设置\n添加机器",
+    "stats": [
+      "工作区 1",
+      "会话 1",
+      "端口转发 0运行中",
+      "往返延迟 —ms"
+    ],
+    "sections": [
+      "工作区 1 个 刷新 新建工作区",
+      "已隐藏工作区 1 个 仅隐藏入口 · 不删除文件与会话",
+      "最近会话 1 个活跃 · 按更新时间"
+    ],
+    "cards": [
+      {
+        "text": "beta-remote /srv/demo 1 个活跃会话 · 12 分钟前 打开 ›",
+        "hideTitle": "隐藏工作区（不删除文件与会话）",
+        "buttons": [
+          "隐藏工作区（不删除文件与会话）",
+          "重命名工作区",
+          "移除工作区"
+        ]
+      }
+    ],
+    "hiddenCards": [
+      {
+        "text": "alpha-remote /srv/demo 保留 3 个活跃会话 · 文件与会话保留 恢复显示",
+        "buttons": [
+          "恢复显示"
+        ]
+      }
+    ],
+    "recentSessions": [
+      "# Mock 验收回复 demo 10 小时前"
+    ],
+    "quickHeader": "",
+    "toasts": [
+      {
+        "text": "操作失败 请重试；如果持续失败，展开详情查看原因。 ✕",
+        "undo": null
+      },
+      {
+        "text": "已隐藏「alpha-remote」 文件与会话已保留 撤销 ✕",
+        "undo": "撤销"
+      }
+    ]
+  },
+  "bothHidden": {
+    "ready": true,
+    "error": "",
+    "itemsCount": 4,
+    "alphaOwnSessionIds": [
+      "session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+      "session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+      "session-5283e86c-76de-4319-a2cc-98c19965f4e8"
+    ],
+    "betaOwnSessionIds": [
+      "session-1b5a868a-31f6-4ad5-b935-afa75b8b63dd",
+      "session-5368f166-043f-4abe-9562-b5555e4c181d"
+    ],
+    "visibleSessionIds": [
+      "session-87341b76-0be8-47a7-84de-a77243c59f31"
+    ],
+    "alphaVisibleSessionIds": [],
+    "betaVisibleSessionIds": [],
+    "hidden": [
+      "5b3462c6-6163-4f3a-9fdd-a16b3228ec04",
+      "aff244a4-e0da-4932-b85b-1622b73e8168"
+    ],
+    "stateHidden": [
+      "5b3462c6-6163-4f3a-9fdd-a16b3228ec04",
+      "aff244a4-e0da-4932-b85b-1622b73e8168"
+    ],
+    "targets": [
+      {
+        "workspaceId": "aff244a4-e0da-4932-b85b-1622b73e8168",
+        "sessionIds": [
+          "session-1b5a868a-31f6-4ad5-b935-afa75b8b63dd",
+          "session-5368f166-043f-4abe-9562-b5555e4c181d"
+        ]
+      },
+      {
+        "workspaceId": "5b3462c6-6163-4f3a-9fdd-a16b3228ec04",
+        "sessionIds": [
+          "session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+          "session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+          "session-5283e86c-76de-4319-a2cc-98c19965f4e8"
+        ]
+      }
+    ],
+    "visibilityCss": "[data-row-key=\"workspace:aff244a4-e0da-4932-b85b-1622b73e8168\"],[data-row-key=\"overflow:aff244a4-e0da-4932-b85b-1622b73e8168\"],[data-row-key=\"session:session-1b5a868a-31f6-4ad5-b935-afa75b8b63dd\"],[data-row-key=\"session:session-5368f166-043f-4abe-9562-b5555e4c181d\"],[data-row-key=\"workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"],[data-row-key=\"overflow:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"],[data-row-key=\"session:session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e\"],[data-row-key=\"session:session-ab72cbcb-9961-46bf-bd33-beddda8656a0\"],[data-row-key=\"session:session-5283e86c-76de-4319-a2cc-98c19965f4e8\"]{display:none!important}\ndiv:has(> span > [data-row-key=\"workspace:aff244a4-e0da-4932-b85b-1622b73e8168\"]):not(:has([data-row-key^=\"workspace:\"]:not([data-row-key=\"workspace:aff244a4-e0da-4932-b85b-1622b73e8168\"],[data-row-key=\"workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"]))){display:none!important}\ndiv:has(> span > [data-row-key=\"workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"]):not(:has([data-row-key^=\"workspace:\"]:not([data-row-key=\"workspace:aff244a4-e0da-4932-b85b-1622b73e8168\"],[data-row-key=\"workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"]))){display:none!important}",
+    "rows": [
+      {
+        "key": "workspace:aff244a4-e0da-4932-b85b-1622b73e8168",
+        "text": "beta-remote",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      },
+      {
+        "key": "session:session-5368f166-043f-4abe-9562-b5555e4c181d",
+        "text": "# Mock 验收回复10小时",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      },
+      {
+        "key": "workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04",
+        "text": "alpha-remote",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      },
+      {
+        "key": "session:session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+        "text": "# Mock 验收回复10小时",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      },
+      {
+        "key": "session:session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+        "text": "# Mock 验收回复10小时",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      },
+      {
+        "key": "session:session-5283e86c-76de-4319-a2cc-98c19965f4e8",
+        "text": "# Mock 验收回复10小时",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      },
+      {
+        "key": "workspace:907fa0c9-97ab-4598-a6fc-b238e870bfd8",
+        "text": "sample-workspace",
+        "display": "flex",
+        "rect": [
+          8,
+          272,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "workspace:c1111111-1111-4111-8111-111111111111",
+        "text": "nested-visible",
+        "display": "flex",
+        "rect": [
+          8,
+          308,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "session:session-87341b76-0be8-47a7-84de-a77243c59f31",
+        "text": "新会话",
+        "display": "flex",
+        "rect": [
+          8,
+          342,
+          264,
+          32
+        ],
+        "visible": true
+      }
+    ],
+    "consoleOpen": true,
+    "top": "返回对话\n远程工作台\n0 台在线 · 0 个工作区\n设置\n添加机器",
+    "stats": [
+      "工作区 0",
+      "会话 0",
+      "端口转发 0运行中",
+      "往返延迟 —ms"
+    ],
+    "sections": [
+      "工作区 0 个 刷新 新建工作区",
+      "已隐藏工作区 2 个 仅隐藏入口 · 不删除文件与会话",
+      "最近会话 0 个活跃 · 按更新时间"
+    ],
+    "cards": [],
+    "hiddenCards": [
+      {
+        "text": "alpha-remote /srv/demo 保留 3 个活跃会话 · 文件与会话保留 恢复显示",
+        "buttons": [
+          "恢复显示"
+        ]
+      },
+      {
+        "text": "beta-remote /srv/demo 保留 1 个活跃会话 · 文件与会话保留 恢复显示",
+        "buttons": [
+          "恢复显示"
+        ]
+      }
+    ],
+    "recentSessions": [],
+    "quickHeader": "",
+    "toasts": [
+      {
+        "text": "已隐藏「beta-remote」 文件与会话已保留 撤销 ✕",
+        "undo": "撤销"
+      },
+      {
+        "text": "已隐藏「alpha-remote」 文件与会话已保留 撤销 ✕",
+        "undo": "撤销"
+      }
+    ]
+  },
+  "restoredAlpha": {
+    "ready": true,
+    "error": "",
+    "itemsCount": 4,
+    "alphaOwnSessionIds": [
+      "session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+      "session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+      "session-5283e86c-76de-4319-a2cc-98c19965f4e8"
+    ],
+    "betaOwnSessionIds": [
+      "session-1b5a868a-31f6-4ad5-b935-afa75b8b63dd",
+      "session-5368f166-043f-4abe-9562-b5555e4c181d"
+    ],
+    "visibleSessionIds": [
+      "session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+      "session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+      "session-5283e86c-76de-4319-a2cc-98c19965f4e8",
+      "session-87341b76-0be8-47a7-84de-a77243c59f31"
+    ],
+    "alphaVisibleSessionIds": [
+      "session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+      "session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+      "session-5283e86c-76de-4319-a2cc-98c19965f4e8"
+    ],
+    "betaVisibleSessionIds": [],
+    "hidden": [
+      "aff244a4-e0da-4932-b85b-1622b73e8168"
+    ],
+    "stateHidden": [
+      "aff244a4-e0da-4932-b85b-1622b73e8168"
+    ],
+    "targets": [
+      {
+        "workspaceId": "aff244a4-e0da-4932-b85b-1622b73e8168",
+        "sessionIds": [
+          "session-1b5a868a-31f6-4ad5-b935-afa75b8b63dd",
+          "session-5368f166-043f-4abe-9562-b5555e4c181d"
+        ]
+      }
+    ],
+    "visibilityCss": "[data-row-key=\"workspace:aff244a4-e0da-4932-b85b-1622b73e8168\"],[data-row-key=\"overflow:aff244a4-e0da-4932-b85b-1622b73e8168\"],[data-row-key=\"session:session-1b5a868a-31f6-4ad5-b935-afa75b8b63dd\"],[data-row-key=\"session:session-5368f166-043f-4abe-9562-b5555e4c181d\"]{display:none!important}\ndiv:has(> span > [data-row-key=\"workspace:aff244a4-e0da-4932-b85b-1622b73e8168\"]):not(:has([data-row-key^=\"workspace:\"]:not([data-row-key=\"workspace:aff244a4-e0da-4932-b85b-1622b73e8168\"]))){display:none!important}",
+    "rows": [
+      {
+        "key": "workspace:aff244a4-e0da-4932-b85b-1622b73e8168",
+        "text": "beta-remote",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      },
+      {
+        "key": "session:session-5368f166-043f-4abe-9562-b5555e4c181d",
+        "text": "# Mock 验收回复10小时",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      },
+      {
+        "key": "workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04",
+        "text": "alpha-remote",
+        "display": "flex",
+        "rect": [
+          8,
+          272,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "session:session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+        "text": "# Mock 验收回复 10小时",
+        "display": "flex",
+        "rect": [
+          8,
+          306,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "session:session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+        "text": "# Mock 验收回复 10小时",
+        "display": "flex",
+        "rect": [
+          8,
+          340,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "session:session-5283e86c-76de-4319-a2cc-98c19965f4e8",
+        "text": "# Mock 验收回复 10小时",
+        "display": "flex",
+        "rect": [
+          8,
+          374,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "workspace:907fa0c9-97ab-4598-a6fc-b238e870bfd8",
+        "text": "sample-workspace",
+        "display": "flex",
+        "rect": [
+          8,
+          410,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "workspace:c1111111-1111-4111-8111-111111111111",
+        "text": "nested-visible",
+        "display": "flex",
+        "rect": [
+          8,
+          446,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "session:session-87341b76-0be8-47a7-84de-a77243c59f31",
+        "text": "新会话",
+        "display": "flex",
+        "rect": [
+          8,
+          480,
+          264,
+          32
+        ],
+        "visible": true
+      }
+    ],
+    "consoleOpen": true,
+    "top": "返回对话\n远程工作台\n0 台在线 · 1 个工作区\n设置\n添加机器",
+    "stats": [
+      "工作区 1",
+      "会话 3",
+      "端口转发 0运行中",
+      "往返延迟 —ms"
+    ],
+    "sections": [
+      "工作区 1 个 刷新 新建工作区",
+      "已隐藏工作区 1 个 仅隐藏入口 · 不删除文件与会话",
+      "最近会话 3 个活跃 · 按更新时间"
+    ],
+    "cards": [
+      {
+        "text": "alpha-remote /srv/demo 3 个活跃会话 · 12 分钟前 打开 ›",
+        "hideTitle": "隐藏工作区（不删除文件与会话）",
+        "buttons": [
+          "隐藏工作区（不删除文件与会话）",
+          "重命名工作区",
+          "移除工作区"
+        ]
+      }
+    ],
+    "hiddenCards": [
+      {
+        "text": "beta-remote /srv/demo 保留 1 个活跃会话 · 文件与会话保留 恢复显示",
+        "buttons": [
+          "恢复显示"
+        ]
+      }
+    ],
+    "recentSessions": [
+      "# Mock 验收回复 demo 10 小时前",
+      "# Mock 验收回复 demo 11 小时前",
+      "# Mock 验收回复 demo 11 小时前"
+    ],
+    "quickHeader": "",
+    "toasts": [
+      {
+        "text": "已恢复显示「alpha-remote」 侧栏原位置重新显示 ✕",
+        "undo": null
+      },
+      {
+        "text": "已隐藏「beta-remote」 文件与会话已保留 撤销 ✕",
+        "undo": "撤销"
+      }
+    ]
+  },
+  "restoredAll": {
+    "ready": true,
+    "error": "",
+    "itemsCount": 4,
+    "alphaOwnSessionIds": [
+      "session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+      "session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+      "session-5283e86c-76de-4319-a2cc-98c19965f4e8"
+    ],
+    "betaOwnSessionIds": [
+      "session-1b5a868a-31f6-4ad5-b935-afa75b8b63dd",
+      "session-5368f166-043f-4abe-9562-b5555e4c181d"
+    ],
+    "visibleSessionIds": [
+      "session-5368f166-043f-4abe-9562-b5555e4c181d",
+      "session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+      "session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+      "session-5283e86c-76de-4319-a2cc-98c19965f4e8",
+      "session-87341b76-0be8-47a7-84de-a77243c59f31"
+    ],
+    "alphaVisibleSessionIds": [
+      "session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+      "session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+      "session-5283e86c-76de-4319-a2cc-98c19965f4e8"
+    ],
+    "betaVisibleSessionIds": [
+      "session-5368f166-043f-4abe-9562-b5555e4c181d"
+    ],
+    "hidden": [],
+    "stateHidden": [],
+    "targets": [],
+    "visibilityCss": "",
+    "rows": [
+      {
+        "key": "workspace:aff244a4-e0da-4932-b85b-1622b73e8168",
+        "text": "beta-remote",
+        "display": "flex",
+        "rect": [
+          8,
+          268,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "session:session-5368f166-043f-4abe-9562-b5555e4c181d",
+        "text": "# Mock 验收回复 10小时",
+        "display": "flex",
+        "rect": [
+          8,
+          302,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04",
+        "text": "alpha-remote",
+        "display": "flex",
+        "rect": [
+          8,
+          338,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "session:session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+        "text": "# Mock 验收回复 10小时",
+        "display": "flex",
+        "rect": [
+          8,
+          372,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "session:session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+        "text": "# Mock 验收回复 10小时",
+        "display": "flex",
+        "rect": [
+          8,
+          406,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "session:session-5283e86c-76de-4319-a2cc-98c19965f4e8",
+        "text": "# Mock 验收回复 10小时",
+        "display": "flex",
+        "rect": [
+          8,
+          440,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "workspace:907fa0c9-97ab-4598-a6fc-b238e870bfd8",
+        "text": "sample-workspace",
+        "display": "flex",
+        "rect": [
+          8,
+          476,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "workspace:c1111111-1111-4111-8111-111111111111",
+        "text": "nested-visible",
+        "display": "flex",
+        "rect": [
+          8,
+          512,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "session:session-87341b76-0be8-47a7-84de-a77243c59f31",
+        "text": "新会话",
+        "display": "flex",
+        "rect": [
+          8,
+          546,
+          264,
+          32
+        ],
+        "visible": true
+      }
+    ],
+    "consoleOpen": true,
+    "top": "返回对话\n远程工作台\n0 台在线 · 2 个工作区\n设置\n添加机器",
+    "stats": [
+      "工作区 2",
+      "会话 4",
+      "端口转发 0运行中",
+      "往返延迟 —ms"
+    ],
+    "sections": [
+      "工作区 2 个 刷新 新建工作区",
+      "最近会话 4 个活跃 · 按更新时间"
+    ],
+    "cards": [
+      {
+        "text": "alpha-remote /srv/demo 3 个活跃会话 · 12 分钟前 打开 ›",
+        "hideTitle": "隐藏工作区（不删除文件与会话）",
+        "buttons": [
+          "隐藏工作区（不删除文件与会话）",
+          "重命名工作区",
+          "移除工作区"
+        ]
+      },
+      {
+        "text": "beta-remote /srv/demo 1 个活跃会话 · 12 分钟前 打开 ›",
+        "hideTitle": "隐藏工作区（不删除文件与会话）",
+        "buttons": [
+          "隐藏工作区（不删除文件与会话）",
+          "重命名工作区",
+          "移除工作区"
+        ]
+      }
+    ],
+    "hiddenCards": [],
+    "recentSessions": [
+      "# Mock 验收回复 demo 10 小时前",
+      "# Mock 验收回复 demo 10 小时前",
+      "# Mock 验收回复 demo 11 小时前",
+      "# Mock 验收回复 demo 11 小时前"
+    ],
+    "quickHeader": "",
+    "toasts": [
+      {
+        "text": "已恢复显示「beta-remote」 侧栏原位置重新显示 ✕",
+        "undo": null
+      },
+      {
+        "text": "已恢复显示「alpha-remote」 侧栏原位置重新显示 ✕",
+        "undo": null
+      }
+    ]
+  },
+  "afterReload": {
+    "ready": true,
+    "error": "",
+    "itemsCount": 4,
+    "alphaOwnSessionIds": [
+      "session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+      "session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+      "session-5283e86c-76de-4319-a2cc-98c19965f4e8"
+    ],
+    "betaOwnSessionIds": [
+      "session-1b5a868a-31f6-4ad5-b935-afa75b8b63dd",
+      "session-5368f166-043f-4abe-9562-b5555e4c181d"
+    ],
+    "visibleSessionIds": [
+      "session-4e8bf390-e0b6-47a0-8ee5-1a14fc2953c6"
+    ],
+    "alphaVisibleSessionIds": [],
+    "betaVisibleSessionIds": [],
+    "hidden": [
+      "5b3462c6-6163-4f3a-9fdd-a16b3228ec04",
+      "aff244a4-e0da-4932-b85b-1622b73e8168"
+    ],
+    "stateHidden": [
+      "5b3462c6-6163-4f3a-9fdd-a16b3228ec04",
+      "aff244a4-e0da-4932-b85b-1622b73e8168"
+    ],
+    "targets": [
+      {
+        "workspaceId": "aff244a4-e0da-4932-b85b-1622b73e8168",
+        "sessionIds": [
+          "session-1b5a868a-31f6-4ad5-b935-afa75b8b63dd",
+          "session-5368f166-043f-4abe-9562-b5555e4c181d"
+        ]
+      },
+      {
+        "workspaceId": "5b3462c6-6163-4f3a-9fdd-a16b3228ec04",
+        "sessionIds": [
+          "session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+          "session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+          "session-5283e86c-76de-4319-a2cc-98c19965f4e8"
+        ]
+      }
+    ],
+    "visibilityCss": "[data-row-key=\"workspace:aff244a4-e0da-4932-b85b-1622b73e8168\"],[data-row-key=\"overflow:aff244a4-e0da-4932-b85b-1622b73e8168\"],[data-row-key=\"session:session-1b5a868a-31f6-4ad5-b935-afa75b8b63dd\"],[data-row-key=\"session:session-5368f166-043f-4abe-9562-b5555e4c181d\"],[data-row-key=\"workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"],[data-row-key=\"overflow:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"],[data-row-key=\"session:session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e\"],[data-row-key=\"session:session-ab72cbcb-9961-46bf-bd33-beddda8656a0\"],[data-row-key=\"session:session-5283e86c-76de-4319-a2cc-98c19965f4e8\"]{display:none!important}\ndiv:has(> span > [data-row-key=\"workspace:aff244a4-e0da-4932-b85b-1622b73e8168\"]):not(:has([data-row-key^=\"workspace:\"]:not([data-row-key=\"workspace:aff244a4-e0da-4932-b85b-1622b73e8168\"],[data-row-key=\"workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"]))){display:none!important}\ndiv:has(> span > [data-row-key=\"workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"]):not(:has([data-row-key^=\"workspace:\"]:not([data-row-key=\"workspace:aff244a4-e0da-4932-b85b-1622b73e8168\"],[data-row-key=\"workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"]))){display:none!important}",
+    "rows": [
+      {
+        "key": "workspace:aff244a4-e0da-4932-b85b-1622b73e8168",
+        "text": "beta-remote",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      },
+      {
+        "key": "session:session-5368f166-043f-4abe-9562-b5555e4c181d",
+        "text": "# Mock 验收回复10小时",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      },
+      {
+        "key": "workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04",
+        "text": "alpha-remote",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      },
+      {
+        "key": "session:session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+        "text": "# Mock 验收回复10小时",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      },
+      {
+        "key": "session:session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+        "text": "# Mock 验收回复10小时",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      },
+      {
+        "key": "session:session-5283e86c-76de-4319-a2cc-98c19965f4e8",
+        "text": "# Mock 验收回复10小时",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      },
+      {
+        "key": "workspace:907fa0c9-97ab-4598-a6fc-b238e870bfd8",
+        "text": "sample-workspace",
+        "display": "flex",
+        "rect": [
+          8,
+          272,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "workspace:c1111111-1111-4111-8111-111111111111",
+        "text": "nested-visible",
+        "display": "flex",
+        "rect": [
+          8,
+          308,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "session:session-4e8bf390-e0b6-47a0-8ee5-1a14fc2953c6",
+        "text": "新会话",
+        "display": "flex",
+        "rect": [
+          8,
+          342,
+          264,
+          32
+        ],
+        "visible": true
+      }
+    ],
+    "consoleOpen": false,
+    "top": "",
+    "stats": [],
+    "sections": [],
+    "cards": [],
+    "hiddenCards": [],
+    "recentSessions": [],
+    "quickHeader": "",
+    "toasts": []
+  }
+}

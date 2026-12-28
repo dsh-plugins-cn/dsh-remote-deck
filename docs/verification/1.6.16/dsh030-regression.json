@@ -1,0 +1,397 @@
+{
+  "checks": [
+    {
+      "name": "DSH 0.3 plugin loads with 1.6.16 and empty hidden set",
+      "ok": true,
+      "detail": {
+        "keys": [
+          "workspace:87d59dc8-eabd-472e-9225-4c2e01b226e6",
+          "workspace:99afc181-7776-42a6-8770-955b09613fa5",
+          "session:session-265d1382-b7b4-47c4-be16-8e594a053dea",
+          "session:session-5f014d2e-55fe-4265-95f1-33738bf32de3"
+        ],
+        "hidden": []
+      }
+    },
+    {
+      "name": "0.3 sidebar rows are visible initially",
+      "ok": true,
+      "detail": {
+        "remote": {
+          "key": "workspace:87d59dc8-eabd-472e-9225-4c2e01b226e6",
+          "text": "remote-030",
+          "visible": true,
+          "display": "flex",
+          "wrapper": {
+            "cls": "bhn1Oq_groupSection",
+            "display": "block",
+            "visible": true,
+            "rect": [
+              8,
+              268,
+              264,
+              32
+            ]
+          },
+          "parentTag": "SPAN"
+        },
+        "local": {
+          "key": "workspace:99afc181-7776-42a6-8770-955b09613fa5",
+          "text": "home030-workspace",
+          "visible": true,
+          "display": "flex",
+          "wrapper": {
+            "cls": "bhn1Oq_groupSection",
+            "display": "block",
+            "visible": true,
+            "rect": [
+              8,
+              304,
+              264,
+              100
+            ]
+          },
+          "parentTag": "SPAN"
+        }
+      }
+    },
+    {
+      "name": "0.3 hide entry works (native menu if provided, otherwise Console card)",
+      "ok": true,
+      "detail": "native-menu"
+    },
+    {
+      "name": "0.3 hidden remote workspace row disappears while local stays",
+      "ok": true,
+      "detail": {
+        "remote": {
+          "key": "workspace:87d59dc8-eabd-472e-9225-4c2e01b226e6",
+          "text": "remote-030",
+          "visible": false,
+          "display": "none",
+          "wrapper": {
+            "cls": "bhn1Oq_groupSection",
+            "display": "none",
+            "visible": false,
+            "rect": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "parentTag": "SPAN"
+        },
+        "local": {
+          "key": "workspace:99afc181-7776-42a6-8770-955b09613fa5",
+          "text": "home030-workspace",
+          "visible": true,
+          "display": "flex",
+          "wrapper": {
+            "cls": "bhn1Oq_groupSection",
+            "display": "block",
+            "visible": true,
+            "rect": [
+              8,
+              272,
+              264,
+              100
+            ]
+          },
+          "parentTag": "SPAN"
+        }
+      }
+    },
+    {
+      "name": "0.3 CSS targets the hidden remote id",
+      "ok": true,
+      "detail": [
+        "87d59dc8-eabd-472e-9225-4c2e01b226e6"
+      ]
+    },
+    {
+      "name": "0.3 Toast shows undo and state is persisted by Host",
+      "ok": true,
+      "detail": {
+        "toast": [
+          "已隐藏「remote-030」 文件与会话已保留 撤销 ✕"
+        ],
+        "state": [
+          "87d59dc8-eabd-472e-9225-4c2e01b226e6"
+        ]
+      }
+    },
+    {
+      "name": "0.3 undo via toast restores sidebar row",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "0.3 Console reflects hidden workspace: zero cards/stats, one hidden row",
+      "ok": true,
+      "detail": {
+        "cards": [],
+        "hidden": [
+          "remote-030 /srv/demo 保留 0 个活跃会话 · 文件与会话保留 恢复显示"
+        ],
+        "top": "返回对话\n远程工作台\n0 台在线 · 0 个工作区\n设置\n添加机器",
+        "stats": [
+          "工作区 0",
+          "会话 0",
+          "端口转发 0运行中",
+          "往返延迟 —ms"
+        ]
+      }
+    },
+    {
+      "name": "0.3 Console restore brings workspace and card back",
+      "ok": true,
+      "detail": {
+        "remote": {
+          "key": "workspace:87d59dc8-eabd-472e-9225-4c2e01b226e6",
+          "text": "remote-030",
+          "visible": true,
+          "display": "flex",
+          "wrapper": {
+            "cls": "bhn1Oq_groupSection",
+            "display": "block",
+            "visible": true,
+            "rect": [
+              8,
+              268,
+              264,
+              32
+            ]
+          },
+          "parentTag": "SPAN"
+        },
+        "cards": [
+          "remote-030 /srv/demo 0 个活跃会话 · 11 小时前 打开 ›"
+        ],
+        "hidden": [],
+        "top": "返回对话\n远程工作台\n0 台在线 · 1 个工作区\n设置\n添加机器"
+      }
+    },
+    {
+      "name": "0.3 visibility CSS clears after restore",
+      "ok": true,
+      "detail": {
+        "css": "",
+        "targets": []
+      }
+    },
+    {
+      "name": "0.3 no page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "0.3 no Remote Deck errors or warnings",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "screenshots": [
+    "14-dsh030-console-hidden.png"
+  ],
+  "initial": {
+    "ready": true,
+    "error": "",
+    "hidden": [],
+    "stateHidden": [],
+    "targets": [],
+    "css": "",
+    "remote": {
+      "key": "workspace:87d59dc8-eabd-472e-9225-4c2e01b226e6",
+      "text": "remote-030",
+      "visible": true,
+      "display": "flex",
+      "wrapper": {
+        "cls": "bhn1Oq_groupSection",
+        "display": "block",
+        "visible": true,
+        "rect": [
+          8,
+          268,
+          264,
+          32
+        ]
+      },
+      "parentTag": "SPAN"
+    },
+    "local": {
+      "key": "workspace:99afc181-7776-42a6-8770-955b09613fa5",
+      "text": "home030-workspace",
+      "visible": true,
+      "display": "flex",
+      "wrapper": {
+        "cls": "bhn1Oq_groupSection",
+        "display": "block",
+        "visible": true,
+        "rect": [
+          8,
+          304,
+          264,
+          100
+        ]
+      },
+      "parentTag": "SPAN"
+    },
+    "allKeys": [
+      "workspace:87d59dc8-eabd-472e-9225-4c2e01b226e6",
+      "workspace:99afc181-7776-42a6-8770-955b09613fa5",
+      "session:session-265d1382-b7b4-47c4-be16-8e594a053dea",
+      "session:session-5f014d2e-55fe-4265-95f1-33738bf32de3"
+    ],
+    "consoleOpen": false,
+    "top": "",
+    "stats": [],
+    "cards": [],
+    "hiddenCards": [],
+    "toasts": [],
+    "undo": null,
+    "quickHeader": ""
+  },
+  "menuText": "重命名\n在文件夹显示\n隐藏工作区\n归档所有会话\n删除工作区",
+  "entry": "native-menu",
+  "afterHide": {
+    "ready": true,
+    "error": "",
+    "hidden": [
+      "87d59dc8-eabd-472e-9225-4c2e01b226e6"
+    ],
+    "stateHidden": [
+      "87d59dc8-eabd-472e-9225-4c2e01b226e6"
+    ],
+    "targets": [
+      "87d59dc8-eabd-472e-9225-4c2e01b226e6"
+    ],
+    "css": "[data-row-key=\"workspace:87d59dc8-eabd-472e-9225-4c2e01b226e6\"],[data-row-key=\"overflow:87d59dc8-eabd-472e-9225-4c2e01b226e6\"]{display:none!important}\ndiv:has(> span > [data-row-key=\"workspace:87d59dc8-eabd-472e-9225-4c2e01b226e6\"]):not(:has([data-row-key^=\"workspace:\"]:not([data-row-key=\"workspace:87d59dc8-eabd-472e-9225-4c2e01b226e6\"]))){display:none!important}",
+    "remote": {
+      "key": "workspace:87d59dc8-eabd-472e-9225-4c2e01b226e6",
+      "text": "remote-030",
+      "visible": false,
+      "display": "none",
+      "wrapper": {
+        "cls": "bhn1Oq_groupSection",
+        "display": "none",
+        "visible": false,
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "parentTag": "SPAN"
+    },
+    "local": {
+      "key": "workspace:99afc181-7776-42a6-8770-955b09613fa5",
+      "text": "home030-workspace",
+      "visible": true,
+      "display": "flex",
+      "wrapper": {
+        "cls": "bhn1Oq_groupSection",
+        "display": "block",
+        "visible": true,
+        "rect": [
+          8,
+          272,
+          264,
+          100
+        ]
+      },
+      "parentTag": "SPAN"
+    },
+    "allKeys": [
+      "workspace:87d59dc8-eabd-472e-9225-4c2e01b226e6",
+      "workspace:99afc181-7776-42a6-8770-955b09613fa5",
+      "session:session-265d1382-b7b4-47c4-be16-8e594a053dea",
+      "session:session-5f014d2e-55fe-4265-95f1-33738bf32de3"
+    ],
+    "consoleOpen": false,
+    "top": "",
+    "stats": [],
+    "cards": [],
+    "hiddenCards": [],
+    "toasts": [
+      "已隐藏「remote-030」 文件与会话已保留 撤销 ✕"
+    ],
+    "undo": "撤销",
+    "quickHeader": ""
+  },
+  "afterRestore": {
+    "ready": true,
+    "error": "",
+    "hidden": [],
+    "stateHidden": [],
+    "targets": [],
+    "css": "",
+    "remote": {
+      "key": "workspace:87d59dc8-eabd-472e-9225-4c2e01b226e6",
+      "text": "remote-030",
+      "visible": true,
+      "display": "flex",
+      "wrapper": {
+        "cls": "bhn1Oq_groupSection",
+        "display": "block",
+        "visible": true,
+        "rect": [
+          8,
+          268,
+          264,
+          32
+        ]
+      },
+      "parentTag": "SPAN"
+    },
+    "local": {
+      "key": "workspace:99afc181-7776-42a6-8770-955b09613fa5",
+      "text": "home030-workspace",
+      "visible": true,
+      "display": "flex",
+      "wrapper": {
+        "cls": "bhn1Oq_groupSection",
+        "display": "block",
+        "visible": true,
+        "rect": [
+          8,
+          304,
+          264,
+          100
+        ]
+      },
+      "parentTag": "SPAN"
+    },
+    "allKeys": [
+      "workspace:87d59dc8-eabd-472e-9225-4c2e01b226e6",
+      "workspace:99afc181-7776-42a6-8770-955b09613fa5",
+      "session:session-265d1382-b7b4-47c4-be16-8e594a053dea",
+      "session:session-5f014d2e-55fe-4265-95f1-33738bf32de3"
+    ],
+    "consoleOpen": true,
+    "top": "返回对话\n远程工作台\n0 台在线 · 1 个工作区\n设置\n添加机器",
+    "stats": [
+      "工作区 1",
+      "会话 0",
+      "端口转发 0运行中",
+      "往返延迟 —ms"
+    ],
+    "cards": [
+      "remote-030 /srv/demo 0 个活跃会话 · 11 小时前 打开 ›"
+    ],
+    "hiddenCards": [],
+    "toasts": [
+      "已恢复显示「remote-030」 侧栏原位置重新显示 ✕",
+      "已隐藏「remote-030」 文件与会话已保留 撤销 ✕"
+    ],
+    "undo": "撤销",
+    "quickHeader": ""
+  },
+  "consoleLogs": [
+    {
+      "type": "warning",
+      "text": "[connection] generation is still not ready after 3000ms"
+    }
+  ]
+}

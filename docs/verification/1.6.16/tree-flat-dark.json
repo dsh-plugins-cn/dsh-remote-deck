@@ -1,0 +1,1529 @@
+{
+  "checks": [
+    {
+      "name": "nested fixture loads with empty hidden set",
+      "ok": true,
+      "detail": [
+        {
+          "key": "workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04",
+          "text": "alpha-remote",
+          "display": "flex",
+          "rect": [
+            8,
+            304,
+            264,
+            32
+          ],
+          "visible": true
+        },
+        {
+          "key": "workspace:aff244a4-e0da-4932-b85b-1622b73e8168",
+          "text": "beta-remote",
+          "display": "flex",
+          "rect": [
+            8,
+            268,
+            264,
+            32
+          ],
+          "visible": true
+        },
+        {
+          "key": "workspace:c1111111-1111-4111-8111-111111111111",
+          "text": "nested-visible",
+          "display": "flex",
+          "rect": [
+            8,
+            376,
+            264,
+            32
+          ],
+          "visible": true
+        },
+        {
+          "key": "workspace:907fa0c9-97ab-4598-a6fc-b238e870bfd8",
+          "text": "sample-workspace",
+          "display": "flex",
+          "rect": [
+            8,
+            340,
+            264,
+            32
+          ],
+          "visible": true
+        }
+      ]
+    },
+    {
+      "name": "view options expose workspace tree and flat modes",
+      "ok": true,
+      "detail": "分组方式\n按工作区\n按工作区树\n单列表\n排序方式\n手动排序\n最近更新\n筛选会话\n隐藏已归档\n全部对话（显示已归档）\n仅显示已归档"
+    },
+    {
+      "name": "workspace-tree nests child-visible inside alpha's group section",
+      "ok": true,
+      "detail": {
+        "inside": true,
+        "alphaGroup": {
+          "display": "block",
+          "visible": true,
+          "rect": [
+            8,
+            304,
+            264,
+            202
+          ],
+          "hasGroup": true
+        }
+      }
+    },
+    {
+      "name": "tree layout initially puts beta, then alpha with child below it, then local",
+      "ok": true,
+      "detail": [
+        [
+          8,
+          304,
+          264,
+          32
+        ],
+        [
+          8,
+          268,
+          264,
+          32
+        ],
+        [
+          8,
+          338,
+          264,
+          32
+        ],
+        [
+          8,
+          510,
+          264,
+          32
+        ]
+      ]
+    },
+    {
+      "name": "expanding beta in tree mode reveals its visible session rows",
+      "ok": true,
+      "detail": [
+        "session-1b5a868a-31f6-4ad5-b935-afa75b8b63dd",
+        "session-5368f166-043f-4abe-9562-b5555e4c181d"
+      ]
+    },
+    {
+      "name": "native menu on tree parent still offers hide",
+      "ok": true,
+      "detail": "编辑工作区…\n在文件夹显示\n隐藏工作区\n归档所有会话\n删除工作区"
+    },
+    {
+      "name": "hiding parent hides its row and direct sessions",
+      "ok": true,
+      "detail": [
+        {
+          "key": "session:session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+          "text": "# Mock 验收回复10小时",
+          "display": "none",
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "visible": false
+        },
+        {
+          "key": "session:session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+          "text": "# Mock 验收回复10小时",
+          "display": "none",
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "visible": false
+        },
+        {
+          "key": "session:session-5283e86c-76de-4319-a2cc-98c19965f4e8",
+          "text": "# Mock 验收回复10小时",
+          "display": "none",
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "visible": false
+        }
+      ]
+    },
+    {
+      "name": "nested visible child stays visible inside the hidden parent's wrapper",
+      "ok": true,
+      "detail": {
+        "child": {
+          "key": "workspace:c1111111-1111-4111-8111-111111111111",
+          "text": "nested-visible",
+          "display": "flex",
+          "rect": [
+            8,
+            338,
+            264,
+            32
+          ],
+          "visible": true
+        },
+        "alphaGroup": {
+          "display": "block",
+          "visible": true,
+          "rect": [
+            8,
+            338,
+            264,
+            66
+          ],
+          "hasGroup": true
+        },
+        "visibleCount": 1
+      }
+    },
+    {
+      "name": "beta and local stay visible with their sessions untouched",
+      "ok": true,
+      "detail": {
+        "beta": {
+          "key": "workspace:aff244a4-e0da-4932-b85b-1622b73e8168",
+          "text": "beta-remote",
+          "display": "flex",
+          "rect": [
+            8,
+            268,
+            264,
+            32
+          ],
+          "visible": true
+        },
+        "local": {
+          "key": "workspace:907fa0c9-97ab-4598-a6fc-b238e870bfd8",
+          "text": "sample-workspace",
+          "display": "flex",
+          "rect": [
+            8,
+            408,
+            264,
+            32
+          ],
+          "visible": true
+        },
+        "before": [
+          "session-5368f166-043f-4abe-9562-b5555e4c181d"
+        ],
+        "after": [
+          "session-5368f166-043f-4abe-9562-b5555e4c181d"
+        ]
+      }
+    },
+    {
+      "name": "visibility CSS uses the hover-card wrapper selector from DSH 0.4",
+      "ok": true,
+      "detail": "[data-row-key=\"workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"],[data-row-key=\"overflow:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"],[data-row-key=\"session:session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e\"],[data-row-key=\"session:session-ab72cbcb-9961-46bf-bd33-beddda8656a0\"],[data-row-key=\"session:session-5283e86c-76de-4319-a2cc-98c19965f4e8\"]{display:none!important}\ndiv:has(> span > [data-row-key=\"workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"]):not(:has([data-row-key^=\"workspace:\"]:not([data-row-key=\"workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"]))){display:none!important}"
+    },
+    {
+      "name": "non-Remote-Deck child workspace has no hide action",
+      "ok": true,
+      "detail": "编辑工作区…\n在文件夹显示\n归档所有会话\n删除工作区"
+    },
+    {
+      "name": "console ignores hidden parent but does not invent a child card",
+      "ok": true,
+      "detail": {
+        "cards": [
+          "beta-remote /srv/demo 1 个活跃会话 · 13 分钟前 打开 ›"
+        ],
+        "hidden": [
+          "alpha-remote /srv/demo 保留 3 个活跃会话 · 文件与会话保留 恢复显示"
+        ]
+      }
+    },
+    {
+      "name": "flat mode hides alpha sessions while showing beta sessions",
+      "ok": true,
+      "detail": {
+        "alpha": [],
+        "beta": [
+          "session-5368f166-043f-4abe-9562-b5555e4c181d"
+        ],
+        "expectedBeta": [
+          "session-5368f166-043f-4abe-9562-b5555e4c181d"
+        ]
+      }
+    },
+    {
+      "name": "flat mode renders no workspace header rows",
+      "ok": true,
+      "detail": [
+        "session:session-b270457a-14cb-4061-8660-664319e9e3d0",
+        "session:session-5368f166-043f-4abe-9562-b5555e4c181d",
+        "session:session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+        "session:session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+        "session:session-5283e86c-76de-4319-a2cc-98c19965f4e8"
+      ]
+    },
+    {
+      "name": "restoring alpha in flat mode brings all its visible session rows back",
+      "ok": true,
+      "detail": {
+        "alpha": [
+          "session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+          "session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+          "session-5283e86c-76de-4319-a2cc-98c19965f4e8"
+        ],
+        "beta": [
+          "session-5368f166-043f-4abe-9562-b5555e4c181d"
+        ]
+      }
+    },
+    {
+      "name": "DSH dark theme is active and synced to plugin",
+      "ok": true,
+      "detail": {
+        "preference": "dark",
+        "scheme": "dark"
+      }
+    },
+    {
+      "name": "in dark tree mode, hidden beta's empty wrapper is removed",
+      "ok": true,
+      "detail": {
+        "display": "none",
+        "visible": false,
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "hasGroup": false
+      }
+    },
+    {
+      "name": "in dark tree mode, hidden alpha wrapper remains for visible child",
+      "ok": true,
+      "detail": {
+        "alphaGroup": {
+          "display": "block",
+          "visible": true,
+          "rect": [
+            8,
+            272,
+            264,
+            66
+          ],
+          "hasGroup": true
+        },
+        "child": {
+          "key": "workspace:c1111111-1111-4111-8111-111111111111",
+          "text": "nested-visible",
+          "display": "flex",
+          "rect": [
+            8,
+            272,
+            264,
+            32
+          ],
+          "visible": true
+        }
+      }
+    },
+    {
+      "name": "in dark tree mode, beta and alpha rows/sessions are hidden; local and child remain",
+      "ok": true,
+      "detail": {
+        "rows": [
+          {
+            "key": "workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04",
+            "text": "alpha-remote",
+            "display": "none",
+            "rect": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "visible": false
+          },
+          {
+            "key": "workspace:aff244a4-e0da-4932-b85b-1622b73e8168",
+            "text": "beta-remote",
+            "display": "none",
+            "rect": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "visible": false
+          },
+          {
+            "key": "workspace:c1111111-1111-4111-8111-111111111111",
+            "text": "nested-visible",
+            "display": "flex",
+            "rect": [
+              8,
+              272,
+              264,
+              32
+            ],
+            "visible": true
+          },
+          {
+            "key": "workspace:907fa0c9-97ab-4598-a6fc-b238e870bfd8",
+            "text": "sample-workspace",
+            "display": "flex",
+            "rect": [
+              8,
+              342,
+              264,
+              32
+            ],
+            "visible": true
+          }
+        ],
+        "alphaSessions": [],
+        "betaSessions": []
+      }
+    },
+    {
+      "name": "dark console shows zero visible cards and both hidden workspaces",
+      "ok": true,
+      "detail": {
+        "cards": [],
+        "hidden": [
+          "alpha-remote /srv/demo 保留 3 个活跃会话 · 文件与会话保留 恢复显示",
+          "beta-remote /srv/demo 保留 1 个活跃会话 · 文件与会话保留 恢复显示"
+        ],
+        "top": "返回对话\n远程工作台\n0 台在线 · 0 个工作区\n设置\n添加机器",
+        "stats": [
+          "工作区 0",
+          "会话 0",
+          "端口转发 0运行中",
+          "往返延迟 —ms"
+        ]
+      }
+    },
+    {
+      "name": "dark theme attribute reaches plugin and hidden list has themed colors",
+      "ok": true,
+      "detail": {
+        "themeAttr": "dark",
+        "bg": "rgba(255, 255, 255, 0.02)",
+        "color": "rgb(249, 250, 251)"
+      }
+    },
+    {
+      "name": "no page errors during tree/flat/dark acceptance",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "no Remote Deck errors during tree/flat/dark acceptance",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "screenshots": [
+    "09-tree-parent-hidden-child-visible.png",
+    "10-flat-alpha-sessions-hidden.png",
+    "11-dark-console-both-hidden-child-visible.png"
+  ],
+  "initial": {
+    "ready": true,
+    "hidden": [],
+    "stateHidden": [],
+    "css": "",
+    "rows": [
+      {
+        "key": "workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04",
+        "text": "alpha-remote",
+        "display": "flex",
+        "rect": [
+          8,
+          304,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "workspace:aff244a4-e0da-4932-b85b-1622b73e8168",
+        "text": "beta-remote",
+        "display": "flex",
+        "rect": [
+          8,
+          268,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "workspace:c1111111-1111-4111-8111-111111111111",
+        "text": "nested-visible",
+        "display": "flex",
+        "rect": [
+          8,
+          376,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "workspace:907fa0c9-97ab-4598-a6fc-b238e870bfd8",
+        "text": "sample-workspace",
+        "display": "flex",
+        "rect": [
+          8,
+          340,
+          264,
+          32
+        ],
+        "visible": true
+      }
+    ],
+    "alphaSessions": [
+      null,
+      null,
+      null
+    ],
+    "betaSessions": [
+      null,
+      null
+    ],
+    "allRowKeys": [
+      "workspace:aff244a4-e0da-4932-b85b-1622b73e8168",
+      "workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04",
+      "workspace:907fa0c9-97ab-4598-a6fc-b238e870bfd8",
+      "workspace:c1111111-1111-4111-8111-111111111111",
+      "session:session-b270457a-14cb-4061-8660-664319e9e3d0"
+    ],
+    "alphaGroup": {
+      "display": "block",
+      "visible": true,
+      "rect": [
+        8,
+        304,
+        264,
+        32
+      ],
+      "hasGroup": false
+    },
+    "betaGroup": {
+      "display": "block",
+      "visible": true,
+      "rect": [
+        8,
+        268,
+        264,
+        32
+      ],
+      "hasGroup": false
+    },
+    "childGroup": {
+      "display": "block",
+      "visible": true,
+      "rect": [
+        8,
+        376,
+        264,
+        66
+      ],
+      "hasGroup": false
+    },
+    "localGroup": {
+      "display": "block",
+      "visible": true,
+      "rect": [
+        8,
+        340,
+        264,
+        32
+      ],
+      "hasGroup": false
+    },
+    "childInsideAlphaGroup": false,
+    "alphaGroupContainsVisibleWorkspace": true,
+    "alphaGroupVisibleCount": 1,
+    "betaSessionVisibleCount": 0,
+    "alphaSessionVisibleCount": 0,
+    "alphaOwnSessionIds": [
+      "session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+      "session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+      "session-5283e86c-76de-4319-a2cc-98c19965f4e8"
+    ],
+    "betaOwnSessionIds": [
+      "session-1b5a868a-31f6-4ad5-b935-afa75b8b63dd",
+      "session-5368f166-043f-4abe-9562-b5555e4c181d"
+    ],
+    "visibleSessionIds": [
+      "session-b270457a-14cb-4061-8660-664319e9e3d0"
+    ],
+    "alphaVisibleSessionIds": [],
+    "betaVisibleSessionIds": [],
+    "consoleOpen": false,
+    "top": "",
+    "stats": [],
+    "cards": [],
+    "hiddenCards": [],
+    "toasts": [],
+    "themeAttr": "light",
+    "bodyDark": false,
+    "hiddenListBg": null,
+    "hiddenListColor": null
+  },
+  "treeInitial": {
+    "ready": true,
+    "hidden": [],
+    "stateHidden": [],
+    "css": "",
+    "rows": [
+      {
+        "key": "workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04",
+        "text": "alpha-remote",
+        "display": "flex",
+        "rect": [
+          8,
+          304,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "workspace:aff244a4-e0da-4932-b85b-1622b73e8168",
+        "text": "beta-remote",
+        "display": "flex",
+        "rect": [
+          8,
+          268,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "workspace:c1111111-1111-4111-8111-111111111111",
+        "text": "nested-visible",
+        "display": "flex",
+        "rect": [
+          8,
+          338,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "workspace:907fa0c9-97ab-4598-a6fc-b238e870bfd8",
+        "text": "sample-workspace",
+        "display": "flex",
+        "rect": [
+          8,
+          510,
+          264,
+          32
+        ],
+        "visible": true
+      }
+    ],
+    "alphaSessions": [
+      {
+        "key": "session:session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+        "text": "# Mock 验收回复 10小时",
+        "display": "flex",
+        "rect": [
+          8,
+          406,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "session:session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+        "text": "# Mock 验收回复 10小时",
+        "display": "flex",
+        "rect": [
+          8,
+          440,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "session:session-5283e86c-76de-4319-a2cc-98c19965f4e8",
+        "text": "# Mock 验收回复 10小时",
+        "display": "flex",
+        "rect": [
+          8,
+          474,
+          264,
+          32
+        ],
+        "visible": true
+      }
+    ],
+    "betaSessions": [
+      null,
+      null
+    ],
+    "allRowKeys": [
+      "workspace:aff244a4-e0da-4932-b85b-1622b73e8168",
+      "workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04",
+      "workspace:c1111111-1111-4111-8111-111111111111",
+      "session:session-b270457a-14cb-4061-8660-664319e9e3d0",
+      "session:session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+      "session:session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+      "session:session-5283e86c-76de-4319-a2cc-98c19965f4e8",
+      "workspace:907fa0c9-97ab-4598-a6fc-b238e870bfd8"
+    ],
+    "alphaGroup": {
+      "display": "block",
+      "visible": true,
+      "rect": [
+        8,
+        304,
+        264,
+        202
+      ],
+      "hasGroup": true
+    },
+    "betaGroup": {
+      "display": "block",
+      "visible": true,
+      "rect": [
+        8,
+        268,
+        264,
+        32
+      ],
+      "hasGroup": false
+    },
+    "childGroup": {
+      "display": "block",
+      "visible": true,
+      "rect": [
+        8,
+        338,
+        264,
+        66
+      ],
+      "hasGroup": false
+    },
+    "localGroup": {
+      "display": "block",
+      "visible": true,
+      "rect": [
+        8,
+        510,
+        264,
+        32
+      ],
+      "hasGroup": false
+    },
+    "childInsideAlphaGroup": true,
+    "alphaGroupContainsVisibleWorkspace": true,
+    "alphaGroupVisibleCount": 2,
+    "betaSessionVisibleCount": 0,
+    "alphaSessionVisibleCount": 3,
+    "alphaOwnSessionIds": [
+      "session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+      "session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+      "session-5283e86c-76de-4319-a2cc-98c19965f4e8"
+    ],
+    "betaOwnSessionIds": [
+      "session-1b5a868a-31f6-4ad5-b935-afa75b8b63dd",
+      "session-5368f166-043f-4abe-9562-b5555e4c181d"
+    ],
+    "visibleSessionIds": [
+      "session-b270457a-14cb-4061-8660-664319e9e3d0",
+      "session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+      "session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+      "session-5283e86c-76de-4319-a2cc-98c19965f4e8"
+    ],
+    "alphaVisibleSessionIds": [
+      "session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+      "session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+      "session-5283e86c-76de-4319-a2cc-98c19965f4e8"
+    ],
+    "betaVisibleSessionIds": [],
+    "consoleOpen": false,
+    "top": "",
+    "stats": [],
+    "cards": [],
+    "hiddenCards": [],
+    "toasts": [],
+    "themeAttr": "light",
+    "bodyDark": false,
+    "hiddenListBg": null,
+    "hiddenListColor": null
+  },
+  "treeParentHidden": {
+    "ready": true,
+    "hidden": [
+      "5b3462c6-6163-4f3a-9fdd-a16b3228ec04"
+    ],
+    "stateHidden": [
+      "5b3462c6-6163-4f3a-9fdd-a16b3228ec04"
+    ],
+    "css": "[data-row-key=\"workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"],[data-row-key=\"overflow:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"],[data-row-key=\"session:session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e\"],[data-row-key=\"session:session-ab72cbcb-9961-46bf-bd33-beddda8656a0\"],[data-row-key=\"session:session-5283e86c-76de-4319-a2cc-98c19965f4e8\"]{display:none!important}\ndiv:has(> span > [data-row-key=\"workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"]):not(:has([data-row-key^=\"workspace:\"]:not([data-row-key=\"workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"]))){display:none!important}",
+    "rows": [
+      {
+        "key": "workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04",
+        "text": "alpha-remote",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      },
+      {
+        "key": "workspace:aff244a4-e0da-4932-b85b-1622b73e8168",
+        "text": "beta-remote",
+        "display": "flex",
+        "rect": [
+          8,
+          268,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "workspace:c1111111-1111-4111-8111-111111111111",
+        "text": "nested-visible",
+        "display": "flex",
+        "rect": [
+          8,
+          338,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "workspace:907fa0c9-97ab-4598-a6fc-b238e870bfd8",
+        "text": "sample-workspace",
+        "display": "flex",
+        "rect": [
+          8,
+          408,
+          264,
+          32
+        ],
+        "visible": true
+      }
+    ],
+    "alphaSessions": [
+      {
+        "key": "session:session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+        "text": "# Mock 验收回复10小时",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      },
+      {
+        "key": "session:session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+        "text": "# Mock 验收回复10小时",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      },
+      {
+        "key": "session:session-5283e86c-76de-4319-a2cc-98c19965f4e8",
+        "text": "# Mock 验收回复10小时",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      }
+    ],
+    "betaSessions": [
+      null,
+      {
+        "key": "session:session-5368f166-043f-4abe-9562-b5555e4c181d",
+        "text": "# Mock 验收回复 10小时",
+        "display": "flex",
+        "rect": [
+          8,
+          302,
+          264,
+          32
+        ],
+        "visible": true
+      }
+    ],
+    "allRowKeys": [
+      "workspace:aff244a4-e0da-4932-b85b-1622b73e8168",
+      "session:session-5368f166-043f-4abe-9562-b5555e4c181d",
+      "workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04",
+      "workspace:c1111111-1111-4111-8111-111111111111",
+      "session:session-b270457a-14cb-4061-8660-664319e9e3d0",
+      "session:session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+      "session:session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+      "session:session-5283e86c-76de-4319-a2cc-98c19965f4e8",
+      "workspace:907fa0c9-97ab-4598-a6fc-b238e870bfd8"
+    ],
+    "alphaGroup": {
+      "display": "block",
+      "visible": true,
+      "rect": [
+        8,
+        338,
+        264,
+        66
+      ],
+      "hasGroup": true
+    },
+    "betaGroup": {
+      "display": "block",
+      "visible": true,
+      "rect": [
+        8,
+        268,
+        264,
+        66
+      ],
+      "hasGroup": false
+    },
+    "childGroup": {
+      "display": "block",
+      "visible": true,
+      "rect": [
+        8,
+        338,
+        264,
+        66
+      ],
+      "hasGroup": false
+    },
+    "localGroup": {
+      "display": "block",
+      "visible": true,
+      "rect": [
+        8,
+        408,
+        264,
+        32
+      ],
+      "hasGroup": false
+    },
+    "childInsideAlphaGroup": true,
+    "alphaGroupContainsVisibleWorkspace": true,
+    "alphaGroupVisibleCount": 1,
+    "betaSessionVisibleCount": 1,
+    "alphaSessionVisibleCount": 0,
+    "alphaOwnSessionIds": [
+      "session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+      "session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+      "session-5283e86c-76de-4319-a2cc-98c19965f4e8"
+    ],
+    "betaOwnSessionIds": [
+      "session-1b5a868a-31f6-4ad5-b935-afa75b8b63dd",
+      "session-5368f166-043f-4abe-9562-b5555e4c181d"
+    ],
+    "visibleSessionIds": [
+      "session-5368f166-043f-4abe-9562-b5555e4c181d",
+      "session-b270457a-14cb-4061-8660-664319e9e3d0"
+    ],
+    "alphaVisibleSessionIds": [],
+    "betaVisibleSessionIds": [
+      "session-5368f166-043f-4abe-9562-b5555e4c181d"
+    ],
+    "consoleOpen": false,
+    "top": "",
+    "stats": [],
+    "cards": [],
+    "hiddenCards": [],
+    "toasts": [
+      "已隐藏「alpha-remote」 文件与会话已保留 撤销 ✕"
+    ],
+    "themeAttr": "light",
+    "bodyDark": false,
+    "hiddenListBg": null,
+    "hiddenListColor": null
+  },
+  "childMenuText": "编辑工作区…\n在文件夹显示\n归档所有会话\n删除工作区",
+  "consoleTreeHidden": {
+    "ready": true,
+    "hidden": [
+      "5b3462c6-6163-4f3a-9fdd-a16b3228ec04"
+    ],
+    "stateHidden": [
+      "5b3462c6-6163-4f3a-9fdd-a16b3228ec04"
+    ],
+    "css": "[data-row-key=\"workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"],[data-row-key=\"overflow:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"],[data-row-key=\"session:session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e\"],[data-row-key=\"session:session-ab72cbcb-9961-46bf-bd33-beddda8656a0\"],[data-row-key=\"session:session-5283e86c-76de-4319-a2cc-98c19965f4e8\"]{display:none!important}\ndiv:has(> span > [data-row-key=\"workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"]):not(:has([data-row-key^=\"workspace:\"]:not([data-row-key=\"workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"]))){display:none!important}",
+    "rows": [
+      {
+        "key": "workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04",
+        "text": "alpha-remote",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      },
+      {
+        "key": "workspace:aff244a4-e0da-4932-b85b-1622b73e8168",
+        "text": "beta-remote",
+        "display": "flex",
+        "rect": [
+          8,
+          268,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "workspace:c1111111-1111-4111-8111-111111111111",
+        "text": "nested-visible",
+        "display": "flex",
+        "rect": [
+          8,
+          338,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "workspace:907fa0c9-97ab-4598-a6fc-b238e870bfd8",
+        "text": "sample-workspace",
+        "display": "flex",
+        "rect": [
+          8,
+          408,
+          264,
+          32
+        ],
+        "visible": true
+      }
+    ],
+    "alphaSessions": [
+      {
+        "key": "session:session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+        "text": "# Mock 验收回复10小时",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      },
+      {
+        "key": "session:session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+        "text": "# Mock 验收回复10小时",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      },
+      {
+        "key": "session:session-5283e86c-76de-4319-a2cc-98c19965f4e8",
+        "text": "# Mock 验收回复10小时",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      }
+    ],
+    "betaSessions": [
+      null,
+      {
+        "key": "session:session-5368f166-043f-4abe-9562-b5555e4c181d",
+        "text": "# Mock 验收回复 10小时",
+        "display": "flex",
+        "rect": [
+          8,
+          302,
+          264,
+          32
+        ],
+        "visible": true
+      }
+    ],
+    "allRowKeys": [
+      "workspace:aff244a4-e0da-4932-b85b-1622b73e8168",
+      "session:session-5368f166-043f-4abe-9562-b5555e4c181d",
+      "workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04",
+      "workspace:c1111111-1111-4111-8111-111111111111",
+      "session:session-b270457a-14cb-4061-8660-664319e9e3d0",
+      "session:session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+      "session:session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+      "session:session-5283e86c-76de-4319-a2cc-98c19965f4e8",
+      "workspace:907fa0c9-97ab-4598-a6fc-b238e870bfd8"
+    ],
+    "alphaGroup": {
+      "display": "block",
+      "visible": true,
+      "rect": [
+        8,
+        338,
+        264,
+        66
+      ],
+      "hasGroup": true
+    },
+    "betaGroup": {
+      "display": "block",
+      "visible": true,
+      "rect": [
+        8,
+        268,
+        264,
+        66
+      ],
+      "hasGroup": false
+    },
+    "childGroup": {
+      "display": "block",
+      "visible": true,
+      "rect": [
+        8,
+        338,
+        264,
+        66
+      ],
+      "hasGroup": false
+    },
+    "localGroup": {
+      "display": "block",
+      "visible": true,
+      "rect": [
+        8,
+        408,
+        264,
+        32
+      ],
+      "hasGroup": false
+    },
+    "childInsideAlphaGroup": true,
+    "alphaGroupContainsVisibleWorkspace": true,
+    "alphaGroupVisibleCount": 1,
+    "betaSessionVisibleCount": 1,
+    "alphaSessionVisibleCount": 0,
+    "alphaOwnSessionIds": [
+      "session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+      "session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+      "session-5283e86c-76de-4319-a2cc-98c19965f4e8"
+    ],
+    "betaOwnSessionIds": [
+      "session-1b5a868a-31f6-4ad5-b935-afa75b8b63dd",
+      "session-5368f166-043f-4abe-9562-b5555e4c181d"
+    ],
+    "visibleSessionIds": [
+      "session-5368f166-043f-4abe-9562-b5555e4c181d",
+      "session-b270457a-14cb-4061-8660-664319e9e3d0"
+    ],
+    "alphaVisibleSessionIds": [],
+    "betaVisibleSessionIds": [
+      "session-5368f166-043f-4abe-9562-b5555e4c181d"
+    ],
+    "consoleOpen": true,
+    "top": "返回对话\n远程工作台\n0 台在线 · 1 个工作区\n设置\n添加机器",
+    "stats": [
+      "工作区 1",
+      "会话 1",
+      "端口转发 0运行中",
+      "往返延迟 —ms"
+    ],
+    "cards": [
+      "beta-remote /srv/demo 1 个活跃会话 · 13 分钟前 打开 ›"
+    ],
+    "hiddenCards": [
+      "alpha-remote /srv/demo 保留 3 个活跃会话 · 文件与会话保留 恢复显示"
+    ],
+    "toasts": [
+      "已隐藏「alpha-remote」 文件与会话已保留 撤销 ✕"
+    ],
+    "themeAttr": "light",
+    "bodyDark": false,
+    "hiddenListBg": "rgb(255, 255, 255)",
+    "hiddenListColor": "rgb(15, 17, 21)"
+  },
+  "flatHidden": {
+    "ready": true,
+    "hidden": [
+      "5b3462c6-6163-4f3a-9fdd-a16b3228ec04"
+    ],
+    "stateHidden": [
+      "5b3462c6-6163-4f3a-9fdd-a16b3228ec04"
+    ],
+    "css": "[data-row-key=\"workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"],[data-row-key=\"overflow:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"],[data-row-key=\"session:session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e\"],[data-row-key=\"session:session-ab72cbcb-9961-46bf-bd33-beddda8656a0\"],[data-row-key=\"session:session-5283e86c-76de-4319-a2cc-98c19965f4e8\"]{display:none!important}\ndiv:has(> span > [data-row-key=\"workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"]):not(:has([data-row-key^=\"workspace:\"]:not([data-row-key=\"workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"]))){display:none!important}",
+    "rows": [
+      null,
+      null,
+      null,
+      null
+    ],
+    "alphaSessions": [
+      {
+        "key": "session:session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+        "text": "# Mock 验收回复10小时",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      },
+      {
+        "key": "session:session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+        "text": "# Mock 验收回复10小时",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      },
+      {
+        "key": "session:session-5283e86c-76de-4319-a2cc-98c19965f4e8",
+        "text": "# Mock 验收回复10小时",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      }
+    ],
+    "betaSessions": [
+      null,
+      {
+        "key": "session:session-5368f166-043f-4abe-9562-b5555e4c181d",
+        "text": "# Mock 验收回复 10小时",
+        "display": "flex",
+        "rect": [
+          8,
+          302,
+          264,
+          32
+        ],
+        "visible": true
+      }
+    ],
+    "allRowKeys": [
+      "session:session-b270457a-14cb-4061-8660-664319e9e3d0",
+      "session:session-5368f166-043f-4abe-9562-b5555e4c181d",
+      "session:session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+      "session:session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+      "session:session-5283e86c-76de-4319-a2cc-98c19965f4e8"
+    ],
+    "alphaGroup": null,
+    "betaGroup": null,
+    "childGroup": null,
+    "localGroup": null,
+    "childInsideAlphaGroup": false,
+    "alphaGroupContainsVisibleWorkspace": false,
+    "alphaGroupVisibleCount": null,
+    "betaSessionVisibleCount": 1,
+    "alphaSessionVisibleCount": 0,
+    "alphaOwnSessionIds": [
+      "session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+      "session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+      "session-5283e86c-76de-4319-a2cc-98c19965f4e8"
+    ],
+    "betaOwnSessionIds": [
+      "session-1b5a868a-31f6-4ad5-b935-afa75b8b63dd",
+      "session-5368f166-043f-4abe-9562-b5555e4c181d"
+    ],
+    "visibleSessionIds": [
+      "session-b270457a-14cb-4061-8660-664319e9e3d0",
+      "session-5368f166-043f-4abe-9562-b5555e4c181d"
+    ],
+    "alphaVisibleSessionIds": [],
+    "betaVisibleSessionIds": [
+      "session-5368f166-043f-4abe-9562-b5555e4c181d"
+    ],
+    "consoleOpen": true,
+    "top": "返回对话\n远程工作台\n0 台在线 · 1 个工作区\n设置\n添加机器",
+    "stats": [
+      "工作区 1",
+      "会话 1",
+      "端口转发 0运行中",
+      "往返延迟 —ms"
+    ],
+    "cards": [
+      "beta-remote /srv/demo 1 个活跃会话 · 13 分钟前 打开 ›"
+    ],
+    "hiddenCards": [
+      "alpha-remote /srv/demo 保留 3 个活跃会话 · 文件与会话保留 恢复显示"
+    ],
+    "toasts": [
+      "已隐藏「alpha-remote」 文件与会话已保留 撤销 ✕"
+    ],
+    "themeAttr": "light",
+    "bodyDark": false,
+    "hiddenListBg": "rgb(255, 255, 255)",
+    "hiddenListColor": "rgb(15, 17, 21)"
+  },
+  "theme": {
+    "preference": "dark",
+    "scheme": "dark"
+  },
+  "darkBothHidden": {
+    "ready": true,
+    "hidden": [
+      "aff244a4-e0da-4932-b85b-1622b73e8168",
+      "5b3462c6-6163-4f3a-9fdd-a16b3228ec04"
+    ],
+    "stateHidden": [
+      "aff244a4-e0da-4932-b85b-1622b73e8168",
+      "5b3462c6-6163-4f3a-9fdd-a16b3228ec04"
+    ],
+    "css": "[data-row-key=\"workspace:aff244a4-e0da-4932-b85b-1622b73e8168\"],[data-row-key=\"overflow:aff244a4-e0da-4932-b85b-1622b73e8168\"],[data-row-key=\"session:session-1b5a868a-31f6-4ad5-b935-afa75b8b63dd\"],[data-row-key=\"session:session-5368f166-043f-4abe-9562-b5555e4c181d\"],[data-row-key=\"workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"],[data-row-key=\"overflow:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"],[data-row-key=\"session:session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e\"],[data-row-key=\"session:session-ab72cbcb-9961-46bf-bd33-beddda8656a0\"],[data-row-key=\"session:session-5283e86c-76de-4319-a2cc-98c19965f4e8\"]{display:none!important}\ndiv:has(> span > [data-row-key=\"workspace:aff244a4-e0da-4932-b85b-1622b73e8168\"]):not(:has([data-row-key^=\"workspace:\"]:not([data-row-key=\"workspace:aff244a4-e0da-4932-b85b-1622b73e8168\"],[data-row-key=\"workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"]))){display:none!important}\ndiv:has(> span > [data-row-key=\"workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"]):not(:has([data-row-key^=\"workspace:\"]:not([data-row-key=\"workspace:aff244a4-e0da-4932-b85b-1622b73e8168\"],[data-row-key=\"workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04\"]))){display:none!important}",
+    "rows": [
+      {
+        "key": "workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04",
+        "text": "alpha-remote",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      },
+      {
+        "key": "workspace:aff244a4-e0da-4932-b85b-1622b73e8168",
+        "text": "beta-remote",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      },
+      {
+        "key": "workspace:c1111111-1111-4111-8111-111111111111",
+        "text": "nested-visible",
+        "display": "flex",
+        "rect": [
+          8,
+          272,
+          264,
+          32
+        ],
+        "visible": true
+      },
+      {
+        "key": "workspace:907fa0c9-97ab-4598-a6fc-b238e870bfd8",
+        "text": "sample-workspace",
+        "display": "flex",
+        "rect": [
+          8,
+          342,
+          264,
+          32
+        ],
+        "visible": true
+      }
+    ],
+    "alphaSessions": [
+      {
+        "key": "session:session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+        "text": "# Mock 验收回复10小时",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      },
+      {
+        "key": "session:session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+        "text": "# Mock 验收回复10小时",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      },
+      {
+        "key": "session:session-5283e86c-76de-4319-a2cc-98c19965f4e8",
+        "text": "# Mock 验收回复10小时",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      }
+    ],
+    "betaSessions": [
+      null,
+      {
+        "key": "session:session-5368f166-043f-4abe-9562-b5555e4c181d",
+        "text": "# Mock 验收回复10小时",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visible": false
+      }
+    ],
+    "allRowKeys": [
+      "workspace:aff244a4-e0da-4932-b85b-1622b73e8168",
+      "session:session-5368f166-043f-4abe-9562-b5555e4c181d",
+      "workspace:5b3462c6-6163-4f3a-9fdd-a16b3228ec04",
+      "workspace:c1111111-1111-4111-8111-111111111111",
+      "session:session-b270457a-14cb-4061-8660-664319e9e3d0",
+      "session:session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+      "session:session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+      "session:session-5283e86c-76de-4319-a2cc-98c19965f4e8",
+      "workspace:907fa0c9-97ab-4598-a6fc-b238e870bfd8"
+    ],
+    "alphaGroup": {
+      "display": "block",
+      "visible": true,
+      "rect": [
+        8,
+        272,
+        264,
+        66
+      ],
+      "hasGroup": true
+    },
+    "betaGroup": {
+      "display": "none",
+      "visible": false,
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "hasGroup": false
+    },
+    "childGroup": {
+      "display": "block",
+      "visible": true,
+      "rect": [
+        8,
+        272,
+        264,
+        66
+      ],
+      "hasGroup": false
+    },
+    "localGroup": {
+      "display": "block",
+      "visible": true,
+      "rect": [
+        8,
+        342,
+        264,
+        32
+      ],
+      "hasGroup": false
+    },
+    "childInsideAlphaGroup": true,
+    "alphaGroupContainsVisibleWorkspace": true,
+    "alphaGroupVisibleCount": 1,
+    "betaSessionVisibleCount": 0,
+    "alphaSessionVisibleCount": 0,
+    "alphaOwnSessionIds": [
+      "session-8b869ebe-e51b-432b-b5e8-9a6cead9cd4e",
+      "session-ab72cbcb-9961-46bf-bd33-beddda8656a0",
+      "session-5283e86c-76de-4319-a2cc-98c19965f4e8"
+    ],
+    "betaOwnSessionIds": [
+      "session-1b5a868a-31f6-4ad5-b935-afa75b8b63dd",
+      "session-5368f166-043f-4abe-9562-b5555e4c181d"
+    ],
+    "visibleSessionIds": [
+      "session-b270457a-14cb-4061-8660-664319e9e3d0"
+    ],
+    "alphaVisibleSessionIds": [],
+    "betaVisibleSessionIds": [],
+    "consoleOpen": true,
+    "top": "返回对话\n远程工作台\n0 台在线 · 0 个工作区\n设置\n添加机器",
+    "stats": [
+      "工作区 0",
+      "会话 0",
+      "端口转发 0运行中",
+      "往返延迟 —ms"
+    ],
+    "cards": [],
+    "hiddenCards": [
+      "alpha-remote /srv/demo 保留 3 个活跃会话 · 文件与会话保留 恢复显示",
+      "beta-remote /srv/demo 保留 1 个活跃会话 · 文件与会话保留 恢复显示"
+    ],
+    "toasts": [
+      "已隐藏「alpha-remote」 文件与会话已保留 撤销 ✕",
+      "已隐藏「beta-remote」 文件与会话已保留 撤销 ✕"
+    ],
+    "themeAttr": "dark",
+    "bodyDark": true,
+    "hiddenListBg": "rgba(255, 255, 255, 0.02)",
+    "hiddenListColor": "rgb(249, 250, 251)"
+  },
+  "consoleLogs": []
+}

@@ -11,6 +11,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - v1.1.0: full xterm.js terminal, i18n (zh/en), explicit debug switch, virtualized large folders.
 
+## [1.6.16] - 2026-12-28
+
+### Added
+
+- Hide unused remote workspaces without deleting them. The hidden set is empty by default, so upgrades leave every workspace visible. Only Remote Deck's own registered remote workspaces get the action; local and third-party workspaces are untouched.
+- Hide from either the DSH native workspace context menu ("隐藏工作区") or the eye-off button on a Remote Deck Console workspace card. Restore from the Console's "已隐藏工作区" section, which shows each hidden workspace's path and retained session count with an "恢复显示" action.
+- Hiding hides the workspace's sidebar header, its direct session rows and its overflow row immediately; the Console cards, top bar, stats, recent sessions and quick-panel count use the same visible set. `flat` mode hides the workspace's session rows by `sessionIds`, and `workspace-tree` keeps a visible nested child workspace when its parent is hidden. An empty group wrapper is removed only when it has no visible child workspace.
+- Undo and failure feedback: hiding shows a Toast with "撤销" that restores the previous state; a failed save rolls back the optimistic hide and reports an error. Toasts now use a fixed host mounted beside the always-present sidebar chip, so native-menu actions receive the same feedback as Console actions.
+- Host persistence in Remote Deck's own `<DSH_HOME>/remote-deck/workspace-visibility.json` (stable DSH `workspaceId`s, versioned, deduplicated, validated). `/state` returns `hiddenWorkspaceIds`; `PATCH /workspaces` accepts `{ workspaceId, hidden }` only for currently registered Remote Deck workspaces. A corrupt file fails open as all-visible, stale IDs have no display effect, and creating a new workspace at the same path gets a new ID and stays visible.
+
+### Safety
+
+- Hiding is display-only: it does not call delete/archive, does not modify DSH's `workspace.json`, `.dsh-remote.json`, sessions, remote directories or credentials, and does not interrupt an already open conversation or background work.
+- The sidebar filter fails open when snapshots are missing or official row keys drift; no data is deleted and no page error is raised. It depends on DSH 0.4's `data-row-key` and HoverCard wrapper structure, so a future DSH layout change can re-show rows or leave harmless spacing until updated.
+- Not a privacy or access-control boundary: DSH search, workspace pickers ("选择工作区"), direct links, open tabs and background jobs may still reach a hidden workspace. Only the sidebar and Remote Deck's own Console/quick-panel views are filtered.
+- Single-keyed visibility is intentionally absent; no batch hide, host-wide toggle, rules, or hiding of local/third-party workspaces in this release.
+
+### Verification
+
+- `npm run check` and **100 / 100** Node tests pass (11 new tests for host persistence/API validation and client filtering/CSS escaping).
+- Verified in an isolated DSH 0.4.0-rc.1 Web instance using synthetic data: 43 main interaction assertions, 23 workspace-tree/flat/dark-theme assertions and 13 Host-restart/stale-ID assertions. Real native menu icon/action, Console card and restore UI, undo, rollback on a simulated HTTP 500, page reload, Host restart, stale/malformed IDs and row-key drift were all checked. See `docs/verification/1.6.16/README.md`.
+- DSH 0.3.0-rc.5 regression in an isolated Web instance: **12 / 12** assertions pass, including the native workspace menu hide action, Toast undo, Console hidden section/restore, visibility CSS cleanup and no page errors. The 0.3 official menu calls the edit action "重命名" instead of 0.4's "编辑工作区…"; the hide action and icon work in both.
+
 ## [1.6.15] - 2026-12-27
 
 ### Compatibility
